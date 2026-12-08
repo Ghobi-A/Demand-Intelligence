@@ -85,7 +85,11 @@ def load_reviews(path: Path, salt: str, limit: int | None = None) -> tuple[pd.Da
     return df, stats
 
 
-def clean_interactions(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+IDENTITY_POLICIES = ("drop_ambiguous_names", "keep_all_names", "steam_id_only")
+
+
+def clean_interactions(df: pd.DataFrame,
+                       identity_policy: str = "drop_ambiguous_names") -> tuple[pd.DataFrame, dict]:
     """Drop invalid timestamps and duplicate (user, item) pairs, keeping the earliest.
 
     Keeping the *earliest* review per pair matters for leakage: a later duplicate must not
@@ -95,10 +99,17 @@ def clean_interactions(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     df = df.dropna(subset=["timestamp"])
     n_bad_ts = n0 - len(df)
     df = df.sort_values(["timestamp", "user_id", "item_id"], kind="mergesort")
-    # A display-name key that reviews the same game twice is almost certainly several
-    # accounts sharing a name. Drop those identities entirely rather than merge strangers.
+    # Identity policy. Default: a display-name key that reviews the same game twice is almost
+    # certainly several accounts sharing a name, so drop those identities rather than merge
+    # strangers. The alternatives exist for the sensitivity analysis.
+    if identity_policy not in IDENTITY_POLICIES:
+        raise ValueError(f"unknown identity_policy {identity_policy!r}")
     n_ambiguous = 0
-    if "identity_source" in df:
+    if "identity_source" in df and identity_policy == "steam_id_only":
+        drop = df["identity_source"] != "steam_id"
+        n_ambiguous = int(drop.sum())
+        df = df.loc[~drop]
+    elif "identity_source" in df and identity_policy == "drop_ambiguous_names":
         pair_dup = df.duplicated(["user_id", "item_id"], keep=False)
         ambiguous = df.loc[pair_dup & (df["identity_source"] == "display_name"), "user_id"].unique()
         drop = df["user_id"].isin(ambiguous)
@@ -107,8 +118,10 @@ def clean_interactions(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     dup_mask = df.duplicated(["user_id", "item_id"], keep="first")
     df = df.loc[~dup_mask].reset_index(drop=True)
     return df, {"rows_in": n0, "invalid_timestamp": int(n_bad_ts),
+                "identity_policy": identity_policy,
+                # rows removed by the identity policy (all display-name rows for steam_id_only)
                 "ambiguous_display_name_rows": n_ambiguous,
-                         "duplicate_user_item": int(dup_mask.sum()), "rows_out": len(df)}
+                "duplicate_user_item": int(dup_mask.sum()), "rows_out": len(df)}
 
 
 def _parse_literal(line: str) -> dict | None:

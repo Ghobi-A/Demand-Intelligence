@@ -22,7 +22,7 @@ from sklearn.linear_model import Ridge
 
 from . import metrics as M
 from .data import Encoded, interaction_matrix, log_hours, temporal_split
-from .models import TrainContext, build_item_features
+from .models import TrainContext, build_item_features, model_scores
 
 USER_SEGMENTS = [(1, 1, "1 history item"), (2, 4, "2-4"), (5, 19, "5-19"), (20, 10**9, "20+")]
 
@@ -96,12 +96,12 @@ def recommend(model, es: EvalSet, users: np.ndarray, k: int = 20,
               batch: int = 2000) -> tuple[np.ndarray, float]:
     """Top-k over the full candidate catalogue with history masking. Returns (recs, sec/user)."""
     out = np.zeros((len(users), k), dtype=np.int64)
-    X, C = es.ctx.X, es.ctx.confidence
+    X = es.ctx.X
     t0 = time.perf_counter()
     for s in range(0, len(users), batch):
         u = users[s: s + batch]
-        rows, crow = X[u], C[u]
-        sc = np.asarray(model.score(rows, crow), dtype=np.float32)
+        rows = X[u]
+        sc = model_scores(model, es.ctx, u)
         sc[rows.nonzero()] = -np.inf
         top = np.argpartition(-sc, k, axis=1)[:, :k]
         part = np.take_along_axis(sc, top, 1)
@@ -198,7 +198,7 @@ def cold_item_eval(es: EvalSet, als, seed: int, strict: bool, k: int = 20) -> di
         u = users[s: s + 2000]
         rows = es.ctx.X[u]
         profile = normalize(normalize(rows.astype(np.float32), norm="l1") @ Fw)
-        U = als.user_factors_for(rows, es.ctx.confidence[u])
+        U = als.user_factors_users(es.ctx, u)
         block = {"content": np.asarray((profile @ FcT).todense(), dtype=np.float32),
                  "random": rng.random((len(u), len(cold_ids)), dtype=np.float32),
                  "als_attribute_mapping": U @ Yc.T}

@@ -272,3 +272,131 @@ def test_dashboard_reads_fixture_reports_and_labels_models(tmp_path):
     assert "Implicit ALS" in set(comp["model"])
     demo = a["demo"]
     assert all(k.startswith("Synthetic profile") for k in demo["synthetic_profiles"])
+
+
+# ---------------------------------------------------------------- Pass 3.1
+def test_als_confidence_modes_use_expected_weights():
+    ctx = _ctx()
+    for mode in ("hours", "binary", "decay", "decay_hours"):
+        m = ImplicitALS(4, 1.0, 5, 2, confidence=mode, half_life_days=100)
+        W = m.weights(ctx.confidence, ctx.days_before_cutoff)
+        assert W.nnz == ctx.X.nnz
+        if mode == "binary":
+            assert np.all(W.data == 1)
+        if mode == "decay":
+            expected = 0.5 ** (ctx.days_before_cutoff.data / 100)
+            assert np.allclose(W.data, expected, atol=1e-6)
+    with pytest.raises(ValueError):
+        ImplicitALS(confidence="nope")
+
+
+def test_decay_confidence_never_reads_playtime():
+    ctx = _ctx()
+    m = ImplicitALS(4, 1.0, 5, 2, confidence="decay")
+    W1 = m.weights(ctx.confidence, ctx.days_before_cutoff)
+    scrambled = ctx.confidence.copy()
+    scrambled.data = np.random.default_rng(1).random(scrambled.nnz).astype(np.float32) + 1e-6
+    W2 = m.weights(scrambled, ctx.days_before_cutoff)
+    assert np.array_equal(W1.data, W2.data)
+
+
+def test_als_score_users_matches_fold_in_for_hours_mode():
+    ctx = _ctx()
+    m = ImplicitALS(5, 0.3, 4, 3).fit(ctx)
+    u = np.arange(10)
+    assert np.allclose(m.score_users(ctx, u), m.score(ctx.X[u], ctx.confidence[u]), atol=1e-4)
+
+
+def test_simplex_grid_and_buckets():
+    from src.recsys.adaptive import bucket_of, simplex_grid
+
+    g = simplex_grid(3, 0.1)
+    assert len(g) == 66 and all(abs(sum(w) - 1) < 1e-9 for w in g)
+    assert list(bucket_of(np.array([1, 2, 4, 5, 19, 20, 300]))) == [
+        "1", "2-4", "2-4", "5-19", "5-19", "20+", "20+"]
+
+
+def test_adaptive_blend_applies_bucket_weights():
+    from src.recsys.adaptive import WeightedBlend
+
+    ctx = _ctx()
+    a, b = Popularity().fit(ctx), ItemKNN(50, 0).fit(ctx)
+    per_bucket = {"1": (1.0, 0.0), "2-4": (0.0, 1.0), "5-19": (0.0, 1.0), "20+": (0.0, 1.0)}
+    blend = WeightedBlend([a, b], (0.5, 0.5), "adaptive", per_bucket)
+    n = np.diff(ctx.X.indptr)
+    u = np.where(n == 1)[0][:3]
+    if len(u):
+        from src.recsys.models import zscore
+        assert np.allclose(blend.score_users(ctx, u), zscore(a.score(ctx.X[u])), atol=1e-5)
+
+
+def test_popularity_penalty_lowers_popular_items():
+    from src.recsys.adaptive import PopularityPenalty
+
+    ctx = _ctx()
+    pop = Popularity().fit(ctx)
+    u = np.arange(5)
+    base = PopularityPenalty(pop, pop.pop, 0.0).score_users(ctx, u)
+    pen = PopularityPenalty(pop, pop.pop, 2.0).score_users(ctx, u)
+    top = int(np.argmax(pop.pop))
+    assert np.all(pen[:, top] < base[:, top])
+
+
+def test_identity_policies():
+    df = _frame([("a", "x", "2017-01-01", 1), ("n", "x", "2017-01-01", 1),
+                 ("n", "x", "2017-02-01", 1), ("n", "y", "2017-02-01", 1)])
+    df.loc[df.user_id == "n", "identity_source"] = "display_name"
+    keep, _ = clean_interactions(df, "keep_all_names")
+    sid, _ = clean_interactions(df, "steam_id_only")
+    drop, _ = clean_interactions(df, "drop_ambiguous_names")
+    assert set(keep.user_id) == {"a", "n"} and len(keep) == 3
+    assert set(sid.user_id) == {"a"} and set(drop.user_id) == {"a"}
+    with pytest.raises(ValueError):
+        clean_interactions(df, "bogus")
+
+
+def test_leakage_audit_on_fixture(fixture_frames):
+    from src.recsys.audit import audit
+
+    df, meta = fixture_frames
+    res = audit(df, meta, [pd.Timestamp("2017-04-01")])
+    row = res["per_cutoff"][0]
+    assert row["history_target_pair_overlap"] == 0 and row["duplicate_pairs_in_history"] == 0
+    assert row["history_max_date"] < "2017-04-01" <= row["targets_min_date"]
+
+
+def test_study_runs_on_synthetic_fixture(tmp_path):
+    import yaml
+
+    from src.recsys.study import main as study_main
+
+    cfg = yaml.safe_load(Path("configs/recsys/study_ci.yaml").read_text())
+    cfg["data"]["processed_dir"] = str(tmp_path / "proc")
+    cfg["output"]["study_dir"] = str(tmp_path / "study")
+    cfg["output"]["report_dir"] = str(tmp_path / "rep")
+    p = tmp_path / "c.yaml"
+    p.write_text(yaml.safe_dump(cfg))
+    study_main(["--config", str(p), "--skip-identity"])
+    t = pd.read_csv(tmp_path / "study" / "rolling_test_results.csv")
+    assert {"adaptive_blend", "fixed_blend_50_50", "learned_blend", "adaptive_diverse"} <= set(t.model)
+    assert t.window.nunique() == 2
+    sel = json.loads((tmp_path / "study" / "summary.json").read_text())["selections"]
+    for s in sel.values():
+        assert s["strongest_baseline"] in {"popularity", "recency_popularity", "item_knn", "content"}
+        assert abs(sum(s["blend_weights"]["global"]) - 1) < 1e-9
+
+
+def test_output_safety_checker_flags_user_level_data(tmp_path):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("chk", "scripts/check_recsys_outputs.py")
+    chk = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(chk)
+    (tmp_path / "ok.json").write_text(json.dumps({"identity_source_share": {"steam_id": 0.6},
+                                                  "ndcg@10": 1.2e-05}))
+    assert chk.check(tmp_path) == []
+    (tmp_path / "bad.json").write_text(json.dumps({"user_id": "0135cd459bb7032f"}))
+    (tmp_path / "bad2.csv").write_text("x\n76561198000000000\n")
+    problems = " ".join(chk.check(tmp_path))
+    assert "user field" in problems and "pseudonym" in problems and "Steam64" in problems
+    assert chk.check(Path("reports/recsys")) == []

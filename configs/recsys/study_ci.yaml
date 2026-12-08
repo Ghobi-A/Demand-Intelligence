@@ -1,0 +1,76 @@
+# CI-sized study on the committed SYNTHETIC fixture. Results are not evidence.
+seed: 42
+data:
+  reviews: tests/fixtures/recsys/reviews.json.gz
+  games: tests/fixtures/recsys/games.json.gz
+  processed_dir: /tmp/recsys-study-ci/processed
+windows:
+  test_starts:
+  - '2017-04-01'
+  - '2017-07-01'
+  primary: '2017-07-01'
+evaluation:
+  ks:
+  - 5
+  - 10
+  - 20
+  val_users: 500
+  test_users: 500
+  bootstrap: 50
+content_fields:
+- genres
+- specs
+- developer
+- publisher
+search:
+  recency_popularity:
+    half_life_days:
+    - 30
+    - 365
+  item_knn:
+    k_shrink:
+    - - 20
+      - 10
+  als:
+    iterations: 3
+    min_user_interactions: 2
+    cg_steps: 3
+    primary_grid:
+      confidence:
+      - hours
+      - decay:180
+      reg:
+      - 1
+      - 10
+      alpha:
+      - 5.0
+      factors:
+      - 8
+      refine:
+      - alpha: 1.0
+    rolling_grid:
+      confidence:
+      - binary
+      reg:
+      - 1
+      alpha:
+      - 5.0
+      factors:
+      - 8
+adaptive:
+  step: 0.5
+  min_bucket_users: 20
+diversity:
+  lambdas:
+  - 0.0
+  - 0.5
+  tolerance: 0.02
+identity_sensitivity:
+  policies:
+  - drop_ambiguous_names
+  - keep_all_names
+  - steam_id_only
+output:
+  report_dir: /tmp/recsys-study-ci/reports
+  study_dir: /tmp/recsys-study-ci/study
+

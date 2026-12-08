@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, codex/research-grade-review, release/pass-1-sanitisation]
   pull_request:
-    branches: [main, claude/kh4-demand-intel-audit-wkjyal]
+    branches: [main]
 
 jobs:
   lint-and-test:
@@ -134,6 +134,10 @@ jobs:
           assert r["test"]["diagnostics"]["evaluated_users"] > 0
           print("recsys smoke OK")
           PY
+          python -m src.recsys.study --config configs/recsys/study_ci.yaml
+          test -f /tmp/recsys-study-ci/study/rolling_paired.csv
+          test -f /tmp/recsys-study-ci/study/identity_sensitivity.csv
+          python scripts/check_recsys_outputs.py reports/recsys
 
       - name: Synthetic MMM generation check
         run: |

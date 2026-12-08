@@ -174,8 +174,17 @@ class ContentBased(Recommender):
 class ImplicitALS(Recommender):
     """Implicit-feedback ALS (Hu, Koren & Volinsky, 2008), exact batched solves.
 
-    Preference p_ui = 1 for observed pairs; confidence c_ui = 1 + w_ui where
-    w_ui = alpha * log1p(hours) is supplied by the context. Loss:
+    Preference p_ui = 1 for observed pairs; confidence c_ui = 1 + alpha * w_ui, where the
+    interaction weight w_ui depends on ``confidence``:
+
+    * ``"hours"``: log1p(playtime hours). Playtime may be recorded at crawl time (2018), so it
+      can carry post-cutoff information; see docs/RECOMMENDER_CASE_STUDY.md.
+    * ``"binary"``: w = 1 (no playtime, no time).
+    * ``"decay"``: w = 0.5 ** (age_days / half_life_days), with age measured back from the
+      cutoff. Uses only the review date, which is known at interaction time.
+    * ``"decay_hours"``: decay * log1p(hours).
+
+    Loss:
     ``sum c_ui (p_ui - x_u.y_i)^2 + reg (||X||^2 + ||Y||^2)``.
     Users with fewer than ``min_user_interactions`` history rows are excluded from fitting
     (a history-only filter) but are scored by folding in their history against Y.
@@ -185,16 +194,33 @@ class ImplicitALS(Recommender):
 
     def __init__(self, factors: int = 64, reg: float = 0.1, alpha: float = 10.0,
                  iterations: int = 15, min_user_interactions: int = 2,
-                 cg_steps: int | None = 3, batch_budget: int = 4_000_000, dtype=np.float32):
+                 cg_steps: int | None = 3, batch_budget: int = 4_000_000, dtype=np.float32,
+                 confidence: str = "hours", half_life_days: float = 180.0):
+        if confidence not in {"hours", "binary", "decay", "decay_hours"}:
+            raise ValueError(f"unknown confidence mode {confidence!r}")
+        self.confidence, self.half_life_days = confidence, half_life_days
         self.factors, self.reg, self.alpha = factors, reg, alpha
         self.iterations, self.min_user_interactions = iterations, min_user_interactions
         self.batch_budget, self.dtype = batch_budget, dtype
         self.cg_steps = cg_steps   # None = exact batched solve; int = warm-started CG
         self.fit_seconds = None
 
+    def weights(self, conf_rows: sparse.csr_matrix, day_rows: sparse.csr_matrix | None):
+        """Interaction weights w_ui on the history pattern (X, confidence and age matrices
+        share one sparsity pattern because duplicates are removed before encoding)."""
+        W = conf_rows.astype(self.dtype).tocsr(copy=True)
+        if self.confidence == "binary":
+            W.data[:] = 1.0
+        elif self.confidence in {"decay", "decay_hours"}:
+            if day_rows is None or day_rows.nnz != W.nnz:
+                raise ValueError("decayed confidence needs age rows on the same pattern")
+            decay = np.power(0.5, day_rows.data / self.half_life_days).astype(self.dtype)
+            W.data = decay * (W.data if self.confidence == "decay_hours" else 1.0)
+        return W
+
     def _confidence(self, ctx) -> sparse.csr_matrix:
-        C = ctx.confidence.copy().astype(self.dtype)
-        C.data = 1.0 + self.alpha * C.data   # ctx.confidence holds log1p(hours) + 1e-6
+        C = self.weights(ctx.confidence, ctx.days_before_cutoff)
+        C.data = 1.0 + self.alpha * C.data
         return C
 
     def fit(self, ctx):
@@ -279,11 +305,35 @@ class ImplicitALS(Recommender):
         Without ``conf_rows`` every observed pair gets the unweighted confidence c=1.
         """
         C = (user_rows if conf_rows is None else conf_rows).astype(self.dtype).tocsr(copy=True)
-        C.data = 1.0 + self.alpha * (C.data if conf_rows is not None else 0.0 * C.data)
+        if conf_rows is None or self.confidence in {"binary", "decay", "decay_hours"}:
+            # Synthetic rows carry no dates or playtime: every observed pair gets w = 1.
+            C.data[:] = 1.0
+        C.data = 1.0 + self.alpha * C.data
         return self._solve(C, self.item_factors, None, cg_steps=None)   # exact fold-in
 
     def score(self, user_rows, conf_rows=None):
         return self.user_factors_for(user_rows, conf_rows) @ self.item_factors.T
+
+    def user_factors_users(self, ctx, users) -> np.ndarray:
+        """Exact fold-in for history rows, using this model's own confidence scheme."""
+        W = self.weights(ctx.confidence[users], ctx.days_before_cutoff[users])
+        W.data = 1.0 + self.alpha * W.data
+        return self._solve(W, self.item_factors, None, cg_steps=None)
+
+    def score_users(self, ctx, users):
+        return self.user_factors_users(ctx, users) @ self.item_factors.T
+
+
+def model_scores(model, ctx: TrainContext, users: np.ndarray) -> np.ndarray:
+    """Scores for history rows ``users``; models may define ``score_users`` to use ctx."""
+    if hasattr(model, "score_users"):
+        return np.asarray(model.score_users(ctx, users), dtype=np.float32)
+    return np.asarray(model.score(ctx.X[users], ctx.confidence[users]), dtype=np.float32)
+
+
+def zscore(s: np.ndarray) -> np.ndarray:
+    s = np.asarray(s, dtype=np.float32)
+    return (s - s.mean(1, keepdims=True)) / (s.std(1, keepdims=True) + 1e-9)
 
 
 class Blend(Recommender):
@@ -307,3 +357,7 @@ class Blend(Recommender):
     def score(self, user_rows, conf_rows=None):
         return (self.weight * self._z(self.a.score(user_rows, conf_rows))
                 + (1 - self.weight) * self._z(self.b.score(user_rows, conf_rows)))
+
+    def score_users(self, ctx, users):
+        return (self.weight * zscore(model_scores(self.a, ctx, users))
+                + (1 - self.weight) * zscore(model_scores(self.b, ctx, users)))

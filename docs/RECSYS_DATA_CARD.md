@@ -11,8 +11,27 @@ Kingdom Hearts discussion, and nothing on the community-signal tabs is derived f
 | Publisher | McAuley Lab, UC San Diego: `https://mcauleylab.ucsd.edu/public_datasets/data/steam/` |
 | Papers | Kang & McAuley, *Self-Attentive Sequential Recommendation*, ICDM 2018; Wan & McAuley, *Item Recommendation on Monotonic Behavior Chains*, RecSys 2018; Pathak, Gupta & McAuley, *Generating and Personalizing Bundle Recommendations on Steam*, SIGIR 2017 |
 | Collection | Public Steam community reviews and store pages, crawled around January 2018 |
-| Licence | Released by the authors for academic research; no explicit open licence. **Raw and row-level processed data are not redistributed by this repository.** Only aggregate metrics and item-level (game) summaries are committed. Cite the papers above when reproducing. |
+| Licence | **None stated.** Checked 2026-12-08: the dataset page (`cseweb.ucsd.edu/~jmcauley/datasets.html#steam_data`) gives no licence or terms, only "Please cite the appropriate reference" (Kang & McAuley, ICDM 2018). Its published counts (7,793,069 reviews, 15,474 items) match this pipeline's parse. Without a licence, redistribution and commercial use are not granted. **This repository does not redistribute raw or row-level data.** It commits only aggregate metrics and item-level (game title) summaries, for non-commercial research and portfolio use, with citation. A commercial deployment would need its own data. |
 | Local path | `data/private/recsys/raw/` (git-ignored). Downloading needs network access to `mcauleylab.ucsd.edu`. |
+
+## Temporal-leakage audit (`reports/recsys/study/leakage_audit.json`)
+
+* **Playtime (`hours`).** The field's semantics are undocumented. Steam pages show both "hrs on
+  record" (a running total, which would include post-review play) and "hrs at review time". Within
+  a game, review age and hours have a rank correlation of only 0.03. A crawl-time total would make
+  older reviews carry noticeably more hours, so this is weak evidence against heavy leakage, but it
+  is not proof. The study therefore evaluates ALS with no playtime (`binary`) and with
+  date-decayed confidence (`decay`), which uses only the review date.
+* **Metadata.** 8.9% of games have their first review *before* the listed release date (early
+  access or re-dated store pages). Release date is therefore not used to define the main
+  candidate set, which consists of games with at least one review before the cutoff. The content
+  model uses genres, specs, developer and publisher. Tags, sentiment, price and early-access flags
+  are excluded because they can change after release.
+* **Availability and histories.** At all five study cutoffs: history ends the day before the
+  cutoff, targets start on it, no target pair already appears in history, and history contains no
+  duplicate pairs.
+* **User eligibility.** Evaluated users need history plus at least one target, so the metrics
+  describe returning users. This conditioning applies to every model equally.
 
 ## What an interaction means
 

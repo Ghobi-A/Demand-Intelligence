@@ -1,0 +1,4 @@
+window 2016-10-01: validation
+  val ALS {'confidence': 'hours', 'reg': 100, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0416
+  val ALS {'confidence': 'hours', 'reg': 1000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0448
+  val ALS {'confidence': 'binary', 'reg': 100, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0351
