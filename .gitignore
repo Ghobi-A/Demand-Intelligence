@@ -1,0 +1,65 @@
+# Environment
+.venv/
+venv/
+.env
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data and models — too large for git, regenerate via scrapers
+data/raw/*
+!data/raw/youtube/
+data/raw/youtube/*
+!data/raw/youtube/video_seed_list.example.csv
+data/processed/*
+# Weekly aggregates carry no comment text, so they are safe to commit.
+!data/processed/weekly_demand_signals.csv
+!data/processed/weekly_demand_signals.meta.json
+data/private/
+models/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Trained model artefacts — regenerate with: python -m src.ml.train
+artifacts/
+
+# Coverage
+.coverage
+htmlcov/
+
+# Posterior samples are large and go stale; regenerate them locally with
+# `--save-posterior` on scripts/run_forecasting.py or scripts/run_mmm.py
+*.npz
+# ...except the small run-stamped thinned copies (src/posterior_store.py), which
+# let the deployed dashboard and API run scenarios against the committed run.
+!reports/**/posterior_thinned*.npz
+
+# Restricted source data and row-level analytical exports
+reports/annotation/
+reports/audits/
+reports/inference/
+reports/ml/tables/
+reports/ml/**/errors.csv
+reports/ml/**/oof_predictions.csv
+reports/ml/**/per_group_*.csv
+reports/splits/train.csv
+reports/splits/validation.csv
+reports/splits/test.csv
+data/demo/*_portfolio.csv
