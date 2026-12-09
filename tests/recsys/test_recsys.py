@@ -380,6 +380,12 @@ def test_study_runs_on_synthetic_fixture(tmp_path):
     t = pd.read_csv(tmp_path / "study" / "rolling_test_results.csv")
     assert {"adaptive_blend", "fixed_blend_50_50", "learned_blend", "adaptive_diverse"} <= set(t.model)
     assert t.window.nunique() == 2
+    from src.recsys import dashboard
+
+    study = dashboard.load_study(tmp_path / "study")
+    piv = dashboard.rolling_pivot(study["rolling_test_results"])
+    assert piv.shape[0] == 2 and "Adaptive blend (weights by history length)" in piv.columns
+    assert dashboard.load_study(tmp_path / "missing") is None
     sel = json.loads((tmp_path / "study" / "summary.json").read_text())["selections"]
     for s in sel.values():
         assert s["strongest_baseline"] in {"popularity", "recency_popularity", "item_knn", "content"}

@@ -20,7 +20,92 @@ MODEL_LABELS = {
     "als": "Implicit ALS",
     "hybrid_als_content": "Hybrid: ALS + content",
     "blend_als_recency": "Blend: ALS + recency popularity",
+    "fixed_blend_50_50": "Fixed 50/50 blend (ALS + recency)",
+    "learned_blend": "Learned blend (validation weights)",
+    "adaptive_blend": "Adaptive blend (weights by history length)",
+    "adaptive_diverse": "Adaptive + popularity penalty",
 }
+STUDY_DIR = REPORT_DIR / "study"
+
+
+def load_study(study_dir: Path = STUDY_DIR) -> dict | None:
+    """Pass 3.1 rolling-window study outputs, or None if the study has not been run."""
+    needed = ["rolling_test_results.csv", "rolling_paired.csv", "summary.json"]
+    if not all((study_dir / f).exists() for f in needed):
+        return None
+    out = {"summary": json.loads((study_dir / "summary.json").read_text())}
+    for f in ("rolling_test_results", "rolling_paired", "rolling_segments",
+              "rolling_diversity_curve", "identity_sensitivity"):
+        p = study_dir / f"{f}.csv"
+        out[f] = pd.read_csv(p) if p.exists() else pd.DataFrame()
+    p = study_dir / "leakage_audit.json"
+    out["audit"] = json.loads(p.read_text()) if p.exists() else {}
+    return out
+
+
+def rolling_pivot(table: pd.DataFrame, metric: str = "ndcg@10") -> pd.DataFrame:
+    """Window x model matrix of a metric, models in a fixed reading order."""
+    order = [m for m in MODEL_LABELS if m in set(table["model"])]
+    piv = table.pivot_table(index="window", columns="model", values=metric)[order]
+    return piv.rename(columns=MODEL_LABELS)
+
+
+def render_study(st, study: dict) -> None:
+    st.header("Validation study: rolling windows, adaptive blending, diversity")
+    st.caption("Benchmark result · five quarterly test windows. Every selection (hyperparameters, "
+               "blend weights, popularity penalty, strongest baseline) used the preceding "
+               "validation quarter only.")
+    t = study["rolling_test_results"]
+    metric = st.selectbox("Metric", ["ndcg@10", "recall@20", "hit@10", "mrr", "coverage@20",
+                                     "tail_share@20", "intra_list_diversity@20"],
+                          key="study_metric")
+    piv = rolling_pivot(t, metric)
+    st.dataframe(piv.style.format("{:.4f}"), width="stretch")
+    st.line_chart(piv)
+
+    p = study["rolling_paired"]
+    nd = p[p["metric"] == "ndcg@10"].copy()
+    st.subheader("Paired differences by window (NDCG@10, 95% user bootstrap)")
+    ref = st.selectbox("Comparison", sorted({f"{a} vs {b}" for a, b in zip(nd.model, nd.reference)}),
+                       index=0, key="study_cmp")
+    a, b = ref.split(" vs ")
+    view = nd[(nd.model == a) & (nd.reference == b)][["window", "diff", "ci_low", "ci_high",
+                                                       "rel_diff", "excludes_zero"]]
+    st.dataframe(view, width="stretch")
+    summ = study["summary"].get("rolling_summary", {}).get(ref)
+    if summ:
+        st.caption(f"Across {summ['windows']} windows: mean relative difference "
+                   f"{summ['mean_rel_diff']:+.1%} (range {summ['min_rel_diff']:+.1%} to "
+                   f"{summ['max_rel_diff']:+.1%}); CI above zero in "
+                   f"{summ['windows_ci_above_zero']}, below zero in "
+                   f"{summ['windows_ci_below_zero']}.")
+
+    seg = study["rolling_segments"]
+    if not seg.empty:
+        st.subheader("Segment-level NDCG@20 with 95% intervals")
+        w = st.selectbox("Window", sorted(seg.window.unique()), index=len(seg.window.unique()) - 1,
+                         key="study_seg_w")
+        s = seg[seg.window == w]
+        st.dataframe(s[["segment_type", "segment", "model", "users", "ndcg@20", "ci_low",
+                        "ci_high"]], width="stretch")
+        st.caption("Rows named `a - b` are paired differences on the same users.")
+
+    curve = study["rolling_diversity_curve"]
+    if not curve.empty:
+        st.subheader("Accuracy versus diversity: popularity-penalty curve (test)")
+        st.scatter_chart(curve, x="tail_share@20", y="ndcg@10", color="window")
+        st.dataframe(curve, width="stretch")
+        st.caption("The penalty was chosen on validation as the largest value costing at most 2% "
+                   "NDCG@10 (`chosen_on_validation`). The rest of the curve is descriptive.")
+
+    ident = study["identity_sensitivity"]
+    if not ident.empty:
+        st.subheader("Sensitivity to the identity filter (primary window)")
+        st.dataframe(ident.pivot_table(index="model", columns="policy", values="ndcg@10")
+                     .rename(index=MODEL_LABELS), width="stretch")
+        st.caption("`drop_ambiguous_names` is the main analysis; `keep_all_names` restores the "
+                   "dropped display-name rows; `steam_id_only` keeps verified Steam64 accounts. "
+                   "Evaluated users differ between policies, so these rows are not paired.")
 
 
 def artefacts_available(report_dir: Path = REPORT_DIR) -> bool:
@@ -154,6 +239,10 @@ def render(st, report_dir: Path = REPORT_DIR) -> None:
         st.dataframe(pd.DataFrame(p["recommendations"][model]), width="stretch")
         st.caption("`because_you_played` is the history game closest in ALS factor space: a "
                    "post-hoc explanation, not the model's causal reason.")
+
+    study = load_study(report_dir / "study")
+    if study:
+        render_study(st, study)
 
     st.caption("Offline ranking metrics measure agreement with later public reviews. They are "
                "not evidence of revenue, retention or conversion; that requires an online "

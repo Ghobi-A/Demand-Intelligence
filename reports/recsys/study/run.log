@@ -2,3 +2,87 @@ window 2016-10-01: validation
   val ALS {'confidence': 'hours', 'reg': 100, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0416
   val ALS {'confidence': 'hours', 'reg': 1000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0448
   val ALS {'confidence': 'binary', 'reg': 100, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0351
+  val ALS {'confidence': 'binary', 'reg': 1000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0000
+  val ALS {'confidence': 'decay', 'reg': 100, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0381
+  val ALS {'confidence': 'decay', 'reg': 1000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0000
+window 2016-10-01: test
+  test popularity: ndcg@10=0.0360 cov=0.003
+  test recency_popularity: ndcg@10=0.0363 cov=0.003
+  test item_knn: ndcg@10=0.0365 cov=0.867
+  test content: ndcg@10=0.0116 cov=0.855
+  test als: ndcg@10=0.0410 cov=0.012
+  test fixed_blend_50_50: ndcg@10=0.0440 cov=0.008
+  test learned_blend: ndcg@10=0.0506 cov=0.678
+  test adaptive_blend: ndcg@10=0.0533 cov=0.606
+  test adaptive_diverse: ndcg@10=0.0529 cov=0.818
+window 2017-01-01: validation
+  val ALS {'confidence': 'hours', 'reg': 100, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0384
+  val ALS {'confidence': 'hours', 'reg': 1000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0427
+  val ALS {'confidence': 'binary', 'reg': 100, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0325
+  val ALS {'confidence': 'binary', 'reg': 1000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0000
+  val ALS {'confidence': 'decay', 'reg': 100, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0380
+  val ALS {'confidence': 'decay', 'reg': 1000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0000
+window 2017-01-01: test
+  test popularity: ndcg@10=0.0307 cov=0.003
+  test recency_popularity: ndcg@10=0.0315 cov=0.003
+  test item_knn: ndcg@10=0.0349 cov=0.843
+  test content: ndcg@10=0.0113 cov=0.829
+  test als: ndcg@10=0.0363 cov=0.012
+  test fixed_blend_50_50: ndcg@10=0.0379 cov=0.009
+  test learned_blend: ndcg@10=0.0461 cov=0.627
+  test adaptive_blend: ndcg@10=0.0469 cov=0.595
+  test adaptive_diverse: ndcg@10=0.0464 cov=0.793
+window 2017-04-01: validation
+  val ALS {'confidence': 'hours', 'reg': 100, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0373
+  val ALS {'confidence': 'hours', 'reg': 1000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0364
+  val ALS {'confidence': 'binary', 'reg': 100, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0311
+  val ALS {'confidence': 'binary', 'reg': 1000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0000
+  val ALS {'confidence': 'decay', 'reg': 100, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0357
+  val ALS {'confidence': 'decay', 'reg': 1000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0000
+window 2017-04-01: test
+  test popularity: ndcg@10=0.0283 cov=0.003
+  test recency_popularity: ndcg@10=0.0325 cov=0.002
+  test item_knn: ndcg@10=0.0351 cov=0.860
+  test content: ndcg@10=0.0111 cov=0.808
+  test als: ndcg@10=0.0371 cov=0.076
+  test fixed_blend_50_50: ndcg@10=0.0420 cov=0.057
+  test learned_blend: ndcg@10=0.0466 cov=0.242
+  test adaptive_blend: ndcg@10=0.0486 cov=0.350
+  test adaptive_diverse: ndcg@10=0.0489 cov=0.540
+window 2017-07-01: validation
+  val ALS {'confidence': 'hours', 'reg': 100, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0369
+  val ALS {'confidence': 'hours', 'reg': 1000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0365
+  val ALS {'confidence': 'binary', 'reg': 100, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0317
+  val ALS {'confidence': 'binary', 'reg': 1000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0078
+  val ALS {'confidence': 'decay', 'reg': 100, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0338
+  val ALS {'confidence': 'decay', 'reg': 1000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0008
+window 2017-07-01: test
+  test popularity: ndcg@10=0.0321 cov=0.003
+  test recency_popularity: ndcg@10=0.0481 cov=0.002
+  test item_knn: ndcg@10=0.0362 cov=0.807
+  test content: ndcg@10=0.0100 cov=0.786
+  test als: ndcg@10=0.0378 cov=0.072
+  test fixed_blend_50_50: ndcg@10=0.0525 cov=0.054
+  test learned_blend: ndcg@10=0.0545 cov=0.502
+  test adaptive_blend: ndcg@10=0.0561 cov=0.354
+  test adaptive_diverse: ndcg@10=0.0558 cov=0.559
+window 2017-10-01: validation
+  val ALS {'confidence': 'hours', 'reg': 30, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0368
+  val ALS {'confidence': 'hours', 'reg': 100, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0373
+  val ALS {'confidence': 'hours', 'reg': 300, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0364
+  val ALS {'confidence': 'hours', 'reg': 1000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0406
+  val ALS {'confidence': 'hours', 'reg': 3000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0367
+  val ALS {'confidence': 'binary', 'reg': 30, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0326
+  val ALS {'confidence': 'binary', 'reg': 100, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0313
+  val ALS {'confidence': 'binary', 'reg': 300, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0343
+  val ALS {'confidence': 'binary', 'reg': 1000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0209
+  val ALS {'confidence': 'binary', 'reg': 3000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0000
+  val ALS {'confidence': 'decay', 'reg': 30, 'alpha': 5.0, 'factors': 64, 'half_life_days': 90.0} ndcg@10=0.0308
+  val ALS {'confidence': 'decay', 'reg': 100, 'alpha': 5.0, 'factors': 64, 'half_life_days': 90.0} ndcg@10=0.0396
+  val ALS {'confidence': 'decay', 'reg': 300, 'alpha': 5.0, 'factors': 64, 'half_life_days': 90.0} ndcg@10=0.0504
+  val ALS {'confidence': 'decay', 'reg': 1000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 90.0} ndcg@10=0.0000
+  val ALS {'confidence': 'decay', 'reg': 3000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 90.0} ndcg@10=0.0000
+  val ALS {'confidence': 'decay', 'reg': 30, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0318
+  val ALS {'confidence': 'decay', 'reg': 100, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0345
+  val ALS {'confidence': 'decay', 'reg': 300, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0493
+  val ALS {'confidence': 'decay', 'reg': 1000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0000
