@@ -70,6 +70,8 @@ python -m src.recsys.experiment --config configs/recsys/steam.yaml        # ~40 
 python -m src.recsys.experiment --config configs/recsys/ci_fixture.yaml   # synthetic fixture, seconds
 ```
 
+**Pass 3.1 (adaptive blending, five rolling quarters, Q4 2016 – Q4 2017).** A blend of ALS, recency popularity and item-kNN, with weights learned on validation per user-history bucket, beat the fixed 50/50 blend in all five test quarters (+7% to +24% NDCG@10, paired intervals exclude zero) and the strongest baseline by +27% to +55%. It beat a single learned weight set in four quarters but lost by 1.7% in the primary quarter, so per-bucket weighting is not a reliable gain on its own. ALS with date-decayed confidence beat playtime-only weighting by about 25% on validation and beat recency popularity on test (+17%), reversing the Pass 3 result. A validation-tuned popularity penalty raised coverage from 21–61% to 35–82% with at most a 1% NDCG loss. The conclusions hold under three identity-filter policies. Details and remaining risks: [case study §12](docs/RECOMMENDER_CASE_STUDY.md#12-pass-31-adaptive-blending-temporal-confidence-and-rolling-validation).
+
 ## Supporting demonstrations
 
 | Demonstration | What the checkout contains |

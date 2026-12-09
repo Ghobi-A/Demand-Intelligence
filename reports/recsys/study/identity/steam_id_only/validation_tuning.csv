@@ -1,0 +1,7 @@
+family,params,val_ndcg@10
+popularity,{},0.032848834001459326
+recency_popularity,"{""half_life_days"": 60}",0.052351006920422404
+item_knn,"{""k"": 400, ""shrink"": 100}",0.039827154599755804
+content,{},0.011090018070410724
+als,"{""confidence"": ""decay_hours"", ""reg"": 1000, ""alpha"": 20.0, ""factors"": 128, ""half_life_days"": 180.0, ""stage"": 1, ""fit_seconds"": 54.3}",0.06170392534348249
+fixed_blend_50_50,"{""weight"": 0.5}",0.06224768864733794

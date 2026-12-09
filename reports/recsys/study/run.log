@@ -86,3 +86,91 @@ window 2017-10-01: validation
   val ALS {'confidence': 'decay', 'reg': 100, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0345
   val ALS {'confidence': 'decay', 'reg': 300, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0493
   val ALS {'confidence': 'decay', 'reg': 1000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0000
+window 2016-10-01: cached
+window 2017-01-01: cached
+window 2017-04-01: cached
+window 2017-07-01: cached
+window 2017-10-01: validation
+  val ALS {'confidence': 'hours', 'reg': 30, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0368
+  val ALS {'confidence': 'hours', 'reg': 100, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0373
+  val ALS {'confidence': 'hours', 'reg': 300, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0364
+  val ALS {'confidence': 'hours', 'reg': 1000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0406
+  val ALS {'confidence': 'hours', 'reg': 3000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0367
+  val ALS {'confidence': 'binary', 'reg': 30, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0326
+  val ALS {'confidence': 'binary', 'reg': 100, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0313
+  val ALS {'confidence': 'binary', 'reg': 300, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0343
+  val ALS {'confidence': 'binary', 'reg': 1000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0209
+  val ALS {'confidence': 'binary', 'reg': 3000, 'alpha': 5.0, 'factors': 64} ndcg@10=0.0000
+  val ALS {'confidence': 'decay', 'reg': 30, 'alpha': 5.0, 'factors': 64, 'half_life_days': 90.0} ndcg@10=0.0308
+  val ALS {'confidence': 'decay', 'reg': 100, 'alpha': 5.0, 'factors': 64, 'half_life_days': 90.0} ndcg@10=0.0396
+  val ALS {'confidence': 'decay', 'reg': 300, 'alpha': 5.0, 'factors': 64, 'half_life_days': 90.0} ndcg@10=0.0504
+  val ALS {'confidence': 'decay', 'reg': 1000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 90.0} ndcg@10=0.0000
+  val ALS {'confidence': 'decay', 'reg': 3000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 90.0} ndcg@10=0.0000
+  val ALS {'confidence': 'decay', 'reg': 30, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0318
+  val ALS {'confidence': 'decay', 'reg': 100, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0345
+  val ALS {'confidence': 'decay', 'reg': 300, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0493
+  val ALS {'confidence': 'decay', 'reg': 1000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0000
+  val ALS {'confidence': 'decay', 'reg': 3000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0000
+  val ALS {'confidence': 'decay', 'reg': 30, 'alpha': 5.0, 'factors': 64, 'half_life_days': 365.0} ndcg@10=0.0320
+  val ALS {'confidence': 'decay', 'reg': 100, 'alpha': 5.0, 'factors': 64, 'half_life_days': 365.0} ndcg@10=0.0320
+  val ALS {'confidence': 'decay', 'reg': 300, 'alpha': 5.0, 'factors': 64, 'half_life_days': 365.0} ndcg@10=0.0506
+  val ALS {'confidence': 'decay', 'reg': 1000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 365.0} ndcg@10=0.0000
+  val ALS {'confidence': 'decay', 'reg': 3000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 365.0} ndcg@10=0.0000
+  val ALS {'confidence': 'decay_hours', 'reg': 30, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0378
+  val ALS {'confidence': 'decay_hours', 'reg': 100, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0375
+  val ALS {'confidence': 'decay_hours', 'reg': 300, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0447
+  val ALS {'confidence': 'decay_hours', 'reg': 1000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0514
+  val ALS {'confidence': 'decay_hours', 'reg': 3000, 'alpha': 5.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0000
+  val ALS refine {'confidence': 'decay_hours', 'reg': 1000, 'alpha': 1.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0000
+  val ALS refine {'confidence': 'decay_hours', 'reg': 1000, 'alpha': 20.0, 'factors': 64, 'half_life_days': 180.0} ndcg@10=0.0522
+  val ALS refine {'confidence': 'decay_hours', 'reg': 1000, 'alpha': 20.0, 'factors': 128, 'half_life_days': 180.0} ndcg@10=0.0529
+window 2017-10-01: test
+  test popularity: ndcg@10=0.0385 cov=0.002
+  test recency_popularity: ndcg@10=0.0506 cov=0.002
+  test item_knn: ndcg@10=0.0355 cov=0.783
+  test content: ndcg@10=0.0103 cov=0.777
+  test als: ndcg@10=0.0595 cov=0.017
+  test fixed_blend_50_50: ndcg@10=0.0601 cov=0.012
+  test learned_blend: ndcg@10=0.0654 cov=0.174
+  test adaptive_blend: ndcg@10=0.0643 cov=0.209
+  test adaptive_diverse: ndcg@10=0.0651 cov=0.353
+identity policy drop_ambiguous_names: 4,831,506 interactions
+window 2017-10-01: validation
+  val ALS {'confidence': 'decay_hours', 'reg': 1000, 'alpha': 20.0, 'factors': 128, 'half_life_days': 180.0} ndcg@10=0.0529
+window 2017-10-01: test
+  test popularity: ndcg@10=0.0385 cov=0.002
+  test recency_popularity: ndcg@10=0.0506 cov=0.002
+  test item_knn: ndcg@10=0.0355 cov=0.783
+  test content: ndcg@10=0.0103 cov=0.777
+  test als: ndcg@10=0.0595 cov=0.017
+  test fixed_blend_50_50: ndcg@10=0.0601 cov=0.012
+  test learned_blend: ndcg@10=0.0654 cov=0.174
+  test adaptive_blend: ndcg@10=0.0643 cov=0.209
+  test adaptive_diverse: ndcg@10=0.0651 cov=0.353
+identity policy keep_all_names: 6,929,928 interactions
+window 2017-10-01: validation
+  val ALS {'confidence': 'decay_hours', 'reg': 1000, 'alpha': 20.0, 'factors': 128, 'half_life_days': 180.0} ndcg@10=0.0555
+window 2017-10-01: test
+  test popularity: ndcg@10=0.0384 cov=0.006
+  test recency_popularity: ndcg@10=0.0574 cov=0.004
+  test item_knn: ndcg@10=0.0391 cov=0.661
+  test content: ndcg@10=0.0093 cov=0.746
+  test als: ndcg@10=0.0601 cov=0.024
+  test fixed_blend_50_50: ndcg@10=0.0645 cov=0.017
+  test learned_blend: ndcg@10=0.0667 cov=0.027
+  test adaptive_blend: ndcg@10=0.0657 cov=0.047
+  test adaptive_diverse: ndcg@10=0.0671 cov=0.063
+identity policy steam_id_only: 2,832,518 interactions
+window 2017-10-01: validation
+  val ALS {'confidence': 'decay_hours', 'reg': 1000, 'alpha': 20.0, 'factors': 128, 'half_life_days': 180.0} ndcg@10=0.0617
+window 2017-10-01: test
+  test popularity: ndcg@10=0.0365 cov=0.002
+  test recency_popularity: ndcg@10=0.0470 cov=0.002
+  test item_knn: ndcg@10=0.0404 cov=0.728
+  test content: ndcg@10=0.0107 cov=0.777
+  test als: ndcg@10=0.0626 cov=0.011
+  test fixed_blend_50_50: ndcg@10=0.0604 cov=0.008
+  test learned_blend: ndcg@10=0.0667 cov=0.139
+  test adaptive_blend: ndcg@10=0.0678 cov=0.241
+  test adaptive_diverse: ndcg@10=0.0680 cov=0.408
+study complete

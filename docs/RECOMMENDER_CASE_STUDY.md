@@ -219,3 +219,105 @@ decayed confidence weights in ALS, or a sequential model such as SASRec, which w
 this dataset and for which the dataset now gives a concrete reason. Evaluate across four or more
 rolling cutoffs, so that period-to-period variation enters the uncertainty and the blend's gain
 can be checked for stability. Track long-tail exposure as a co-primary metric.
+
+---
+
+## 12. Pass 3.1: adaptive blending, temporal confidence and rolling validation
+
+Outputs: `reports/recsys/study/` (`rolling_test_results.csv`, `rolling_paired.csv`,
+`rolling_segments.csv`, `rolling_diversity_curve.csv`, `identity_sensitivity.csv`,
+`leakage_audit.json`, per-window `selection.json`). Re-run with
+`python -m src.recsys.study --config configs/recsys/study.yaml` (about 6 hours on a laptop-class CPU).
+Each window: history before T−3 months; validation is the following quarter; for test, models are refit on everything before T
+and evaluated on quarter [T, T+3m). All hyperparameters, blend weights and the diversity λ come from validation.
+30,000 sampled warm test users per window, 1,000 user-level bootstrap resamples, paired where models are compared.
+
+### 12.1 NDCG@10 on the test quarter, five windows
+
+| Model | Q4 2016 | Q1 2017 | Q2 2017 | Q3 2017 | Q4 2017 (primary) |
+|---|---:|---:|---:|---:|---:|
+| Adaptive blend (weights per history bucket) | **0.0533** | **0.0469** | **0.0486** | **0.0561** | 0.0643 |
+| Adaptive + popularity penalty | 0.0529 | 0.0464 | 0.0489 | 0.0558 | 0.0651 |
+| Learned blend (one weight set) | 0.0506 | 0.0461 | 0.0466 | 0.0545 | **0.0654** |
+| Fixed 50/50 blend (ALS + recency) | 0.0440 | 0.0379 | 0.0420 | 0.0525 | 0.0601 |
+| ALS | 0.0410 | 0.0363 | 0.0371 | 0.0378 | 0.0595 |
+| Recency-weighted popularity | 0.0363 | 0.0315 | 0.0325 | 0.0481 | 0.0506 |
+| Item-kNN | 0.0365 | 0.0349 | 0.0351 | 0.0362 | 0.0355 |
+| Global popularity | 0.0360 | 0.0307 | 0.0283 | 0.0321 | 0.0385 |
+| Content | 0.0116 | 0.0113 | 0.0111 | 0.0100 | 0.0103 |
+
+Paired 95% intervals (NDCG@10):
+
+* **Adaptive vs fixed 50/50:** better in all five windows (+21%, +24%, +16%, +7%, +7%), every interval excludes zero.
+* **Adaptive vs learned global blend:** better in the first four windows (+1.7% to +5.3%, intervals exclude zero),
+  **worse in the primary window (−1.7%, interval −0.0019 to −0.0005)**. The per-bucket weighting is therefore
+  not a reliable improvement over a single learned weight set; most of the gain over Pass 3 comes from learning weights
+  on validation and from adding item-kNN as a third component.
+* **Adaptive vs strongest baseline:** +27% to +55% in every window, all intervals exclude zero.
+* Learned blend vs fixed 50/50: positive in all windows.
+
+### 12.2 Temporal confidence and the playtime-leakage question
+
+Playtime (`hours`) is recorded at crawl time, not at review time, so it can leak future engagement. The audit
+(`leakage_audit.json`) finds within-game Spearman(review age, hours) = 0.031: weak evidence against heavy crawl-time
+inflation, not proof. The primary-window grid tested confidence weights that **do not use playtime at all**:
+
+| Confidence (validation NDCG@10, best reg) | val NDCG@10 |
+|---|---:|
+| hours (Pass 3 weighting), reg 1000 | 0.0406 |
+| binary, reg 300 | 0.0343 |
+| date decay, half-life 365d, reg 300 | 0.0506 |
+| date decay, half-life 90d, reg 300 | 0.0504 |
+| date decay × hours, half-life 180d, reg 1000 (α 20, 128 factors after refinement) | **0.0529** (selected) |
+
+Date-decayed confidence without playtime beats playtime-weighted confidence by about 25% on validation. Any leakage
+through playtime therefore does not explain ALS's performance; the best model gets most of its signal from recency.
+On test the selected ALS reaches 0.0595, **+17% over recency popularity** (paired interval excludes zero). This reverses
+the Pass 3 finding that ALS alone lost to recency popularity (−22%); that loss came from the weighting choice.
+
+**Regularisation boundary:** the expanded grid (30–3000) has an interior optimum at the primary window (reg 300 for
+decay, 1000 for decay×hours). At reg ≥ 1000 binary/decay-only models collapse to near-zero scores; that collapse is real
+(the factors shrink to zero), not a bug. The cheaper rolling-window grid (hours/binary/decay:180 × reg 100/1000) did not include
+decay×hours and always picked a grid edge, so ALS in windows 1–4 is under-tuned. This likely explains why ALS is weak there.
+
+### 12.3 Segments (primary window, NDCG@20, bootstrap intervals)
+
+For one-interaction users (12,692), adaptive beats recency popularity by +0.018 (0.017–0.021) and fixed 50/50 by +0.0017
+(0.0006–0.0028). Learned per-bucket weights move towards item-kNN and ALS as history grows:
+1 → (ALS 0.3, recency 0.4, kNN 0.3); 20+ → (0.5, 0.0, 0.5). Full table: `rolling_segments.csv`.
+
+### 12.4 Diversity
+
+A popularity penalty, with λ chosen on validation as the largest value within 2% of the best NDCG, raised top-20 catalogue coverage
+from 21–61% to 35–82% and roughly doubled the long-tail share. NDCG@10 changed by −1.0% to +1.2%; at the primary window the change is
++1.2% with an interval excluding zero. **λ = 1.0 (the grid maximum) was chosen every time**, so the trade-off curve is not
+mapped beyond that point.
+
+### 12.5 Identity-filter sensitivity (primary window)
+
+| Policy | History interactions | Recency | ALS | Learned | Adaptive |
+|---|---:|---:|---:|---:|---:|
+| drop ambiguous display names (default) | 4.19M | 0.0506 | 0.0595 | 0.0654 | 0.0643 |
+| keep all names | 6.11M | 0.0574 | 0.0601 | 0.0667 | 0.0657 |
+| Steam ID only | 2.47M | 0.0470 | 0.0626 | 0.0667 | 0.0678 |
+
+The ranking (learned/adaptive > ALS > recency > kNN/popularity > content) holds under every policy. Keeping ambiguous
+names mostly inflates recency popularity, which fits merged identities looking like popular-game players. The
+adaptive-vs-learned ordering flips with policy, which supports treating them as statistically close.
+
+### 12.6 Leakage audit summary
+
+All cutoffs: zero history/target overlap and no duplicate pairs. 8.9% of items have reviews before their listed release date,
+so release date is not used to decide availability. Metadata (genres, tags, developer) is static scraped data and could
+post-date the window; only the content baseline uses it, and that baseline is the weakest model.
+
+### 12.7 Remaining risks
+
+* The strongest baseline chosen on validation was item-kNN in Q3 2017, but recency was stronger on test; adaptive beat both,
+  but only the validation choice has a paired interval.
+* Rolling-window ALS was tuned on a reduced grid (see 12.2).
+* Diversity λ sits at the grid boundary.
+* Only offline NDCG on review-as-interaction; reviews are a biased proxy for purchases or play.
+* Sampled evaluation users (30k/window); results are on public benchmark data, not KH4 data.
+* No neural sequence models (SASRec etc.) were tried, as the brief required; with the adaptive and temporal approaches now
+  evaluated, they are the next candidate, alongside a decay×hours rolling grid and a wider λ range.
