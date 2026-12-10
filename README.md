@@ -1,5 +1,7 @@
 # Beyond Search Volume: Evaluating the Incremental Predictive Value of Community Behavioural Signals in Gaming Demand Intelligence
 
+**Research brief.** [Behavioural Signals and Personalisation in Gaming](docs/Behavioural-Signals-and-Personalisation-in-Gaming.pdf) (one-page PDF covering both studies).
+
 > **At a glance.** Independent research on questions a games publisher faces: *which titles should each player see next*, and *what does community discussion reveal about demand that sentiment and search volume miss?*
 >
 > **Companion project.** KH4 Demand Intel covers sentiment and behavioural intent in Kingdom Hearts IV community discussion. This repository includes the game recommendation benchmark on public Steam reviews. [KH4 Demand Intel](https://github.com/Ghobi-A/kh4-demand-intel)
