@@ -272,8 +272,10 @@ inflation, not proof. The primary-window grid tested confidence weights that **d
 
 Date-decayed confidence without playtime beats playtime-weighted confidence by about 25% on validation. Any leakage
 through playtime therefore does not explain ALS's performance; the best model gets most of its signal from recency.
-On test the selected ALS reaches 0.0595, **+17% over recency popularity** (paired interval excludes zero). This reverses
-the Pass 3 finding that ALS alone lost to recency popularity (−22%); that loss came from the weighting choice.
+On test the selected ALS reaches 0.0595, **+17% over recency popularity** (paired interval excludes zero), compared with the
+Pass 3 result where ALS alone lost to recency popularity (−22%) on the same quarter. The weighting choice is the likely cause,
+but this is not a clean held-out confirmation: see 12.6. Date-decayed confidence was selected only in the primary window,
+and in Q3 2017 the (under-tuned) ALS lost to recency popularity (0.0378 against 0.0481, −21%).
 
 **Regularisation boundary:** the expanded grid (30–3000) has an interior optimum at the primary window (reg 300 for
 decay, 1000 for decay×hours). At reg ≥ 1000 binary/decay-only models collapse to near-zero scores; that collapse is real
@@ -321,3 +323,19 @@ post-date the window; only the content baseline uses it, and that baseline is th
 * Sampled evaluation users (30k/window); results are on public benchmark data, not KH4 data.
 * No neural sequence models (SASRec etc.) were tried, as the brief required; with the adaptive and temporal approaches now
   evaluated, they are the next candidate, alongside a decay×hours rolling grid and a wider λ range.
+
+### 12.6 Test-quarter reuse and multiple comparisons
+
+* **The primary quarter is not untouched.** Pass 3 reported its test results on Q4 2017. The Pass 3.1 changes (temporal
+  confidence, item-kNN as a third blend component, adaptive weights, the popularity penalty) were designed after those results
+  were seen. Hyperparameters and weights were still chosen on validation only, but the choice of *what to try* was informed by
+  the Q4 2017 test quarter. Primary-window figures are therefore reused rather than held out.
+* **What is better supported.** The four earlier windows were not used to design Pass 3.1, though they were run in the same
+  development period. Claims that hold in all five windows (blend over fixed 50/50, blend over the strongest baseline) are the
+  most defensible. Claims that rest on the primary window alone (ALS +17% over recency popularity) are not.
+* **Multiplicity.** Nine models, five windows and several metrics are compared with unadjusted 95% intervals. Small single-window
+  differences, such as the −1.7% adaptive-versus-learned result, should be read as indicative.
+* **Convergence.** ALS runs a fixed 15 iterations (3 conjugate-gradient steps each) without logging the training loss, so
+  convergence is assumed rather than shown.
+* **A clean confirmation** would need a quarter not yet evaluated, for example a later crawl, scored once with the frozen
+  Pass 3.1 configuration.
