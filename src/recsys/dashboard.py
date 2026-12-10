@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 
-REPORT_DIR = Path("reports/recsys")
+REPORT_DIR = Path(__file__).resolve().parents[2] / "reports/recsys"
 MODEL_LABELS = {
     "popularity": "Global popularity",
     "recency_popularity": "Recency-weighted popularity",
@@ -50,8 +50,33 @@ def rolling_pivot(table: pd.DataFrame, metric: str = "ndcg@10") -> pd.DataFrame:
     return piv.rename(columns=MODEL_LABELS)
 
 
+def render_study_headline(st, study: dict) -> None:
+    """Show the adaptive blend's comparisons using the committed paired rows."""
+    table = study["rolling_paired"]
+    adaptive = table[(table["metric"] == "ndcg@10") & (table["model"] == "adaptive_blend")]
+    fixed = adaptive[adaptive["reference"] == "fixed_blend_50_50"]
+    baseline = adaptive[adaptive["reference"].isin(["recency_popularity", "item_knn",
+                                                   "popularity", "content"])]
+    if fixed.empty or baseline.empty:
+        return
+    st.subheader("Recommendation benchmark")
+    columns = st.columns(2)
+    for column, label, comparisons in (
+        (columns[0], "Adaptive vs fixed blend", fixed),
+        (columns[1], "Adaptive vs validation-selected baseline", baseline),
+    ):
+        gains = comparisons["rel_diff"]
+        column.metric(label, f"{gains.min():+.0%} to {gains.max():+.0%}")
+        column.caption(f"Positive paired intervals in {(comparisons['ci_low'] > 0).sum()} "
+                       f"of {comparisons['window'].nunique()} quarters.")
+    st.caption(
+        "Offline NDCG@10 on public Steam reviews. Q4 2017 was reused during development. "
+        "Intervals are unadjusted for multiple comparisons."
+    )
+
+
 def render_study(st, study: dict) -> None:
-    st.header("Validation study: rolling windows, adaptive blending, diversity")
+    st.subheader("Rolling-quarter results")
     st.caption("Benchmark result · five quarterly test windows. Every selection (hyperparameters, "
                "blend weights, popularity penalty, strongest baseline) used the preceding "
                "validation quarter only.")
@@ -61,7 +86,6 @@ def render_study(st, study: dict) -> None:
                           key="study_metric")
     piv = rolling_pivot(t, metric)
     st.dataframe(piv.style.format("{:.4f}"), width="stretch")
-    st.line_chart(piv)
 
     p = study["rolling_paired"]
     nd = p[p["metric"] == "ndcg@10"].copy()
@@ -137,17 +161,21 @@ def comparison_frame(table: pd.DataFrame, metric: str = "ndcg@10") -> pd.DataFra
 
 def render(st, report_dir: Path = REPORT_DIR) -> None:
     st.header("Recommendation Intelligence")
-    st.error(
-        "**SEPARATE DATA SOURCE.** This tab uses a public recommender benchmark: Steam "
-        "reviews collected by the McAuley Lab (UCSD), 2010–2018. An *interaction* is a public "
-        "review by a pseudonymous account. It is not a purchase, a play session, or Kingdom "
-        "Hearts data, and it shares no inputs with the community-discussion tabs."
-    )
+    st.caption("Offline ranking of later public Steam reviews from McAuley Lab.")
     if not artefacts_available(report_dir):
         st.info("No recommender results found. Run "
                 "`python -m src.recsys.experiment --config configs/recsys/steam.yaml`.")
         return
-    a = load(report_dir)
+    study = load_study(report_dir / "study")
+    if study:
+        render_study_headline(st, study)
+        with st.expander("Rolling-quarter evidence", expanded=True):
+            render_study(st, study)
+    with st.expander("Original single-quarter benchmark and examples"):
+        render_original_benchmark(st, load(report_dir))
+
+
+def render_original_benchmark(st, a: dict) -> None:
     res, table = a["results"], a["table"]
     diag = res["test"]["diagnostics"]
     strongest = res["test"]["strongest_baseline"]
@@ -164,7 +192,6 @@ def render(st, report_dir: Path = REPORT_DIR) -> None:
                                              "hit@10", "mrr", "precision@10"], key="rec_metric")
     comp = comparison_frame(table, metric)
     st.dataframe(comp, width="stretch")
-    st.bar_chart(comp.set_index("model")[metric])
     st.caption(f"Intervals: 95% percentile bootstrap over users. Strongest baseline "
                f"(chosen on validation, not test): **{MODEL_LABELS.get(strongest, strongest)}**.")
 
@@ -240,10 +267,4 @@ def render(st, report_dir: Path = REPORT_DIR) -> None:
         st.caption("`because_you_played` is the history game closest in ALS factor space: a "
                    "post-hoc explanation, not the model's causal reason.")
 
-    study = load_study(report_dir / "study")
-    if study:
-        render_study(st, study)
-
-    st.caption("Offline ranking metrics measure agreement with later public reviews. They are "
-               "not evidence of revenue, retention or conversion; that requires an online "
-               "experiment (see docs/RECOMMENDER_CASE_STUDY.md).")
+    st.caption("Offline ranking measures agreement with later public reviews.")

@@ -20,15 +20,17 @@ def test_dashboard_renders_every_tab_without_exceptions() -> None:
     labels = [tab.label for tab in app.tabs]
     # Events reads the committed event-study aggregates, so it is always present.
     assert len(labels) == 13 and "Events" in labels, labels
-    assert "Recommendation Intelligence" in labels
-    assert app.tabs[0].label == "Overview"
-    notice = app.info[0].value
-    assert "authored synthetic fixtures and retained aggregate statistics" in notice
-    assert "original comment corpus is excluded" in notice
-    overview_text = " ".join(str(m.value) for m in app.tabs[0].markdown)
-    assert "Most defensible findings" in " ".join(str(h.value) for h in app.subheader)
-    assert "Not Square Enix data" in " ".join(str(c.value) for c in app.caption)
-    assert "Sentiment is not behavioural intent" in overview_text
+    assert labels[:2] == ["Overview", "Recommendation Intelligence"]
+    overview = app.tabs[0]
+    assert overview.subheader[0].value == "Recommendation benchmark"
+    for tab in app.tabs[:2]:
+        metrics = {metric.label: metric.value for metric in tab.metric}
+        assert metrics["Adaptive vs fixed blend"] == "+7% to +24%"
+        assert metrics["Adaptive vs validation-selected baseline"] == "+27% to +55%"
+    assert "Dashboard data guide" in [panel.label for panel in app.expander]
+    overview_text = " ".join(str(m.value) for m in overview.markdown)
+    assert "VADER-positive comments were general discussion" in overview_text
+    assert "VADER-negative comments expressed an actionable signal" in overview_text
     kinds = set(app.dataframe[0].value["Kind"])
     assert {"Empirical aggregates", "Model-generated", "Heuristic", "Synthetic"} <= kinds
     assert "heuristic: subjective weights, not validated" in " ".join(

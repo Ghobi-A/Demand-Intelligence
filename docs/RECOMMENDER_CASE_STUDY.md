@@ -3,10 +3,10 @@
 **Short answer: not on its own.** On a chronological hold-out of 50,000 Steam accounts, implicit ALS
 scored **22% lower NDCG@10 than recency-weighted popularity** (0.0398 vs 0.0511). Combining the two
 was the only configuration that beat the strongest baseline: **NDCG@10 0.0560, +9.6%** (paired 95%
-CI +0.0041 to +0.0058). ALS adds the most value for highly active accounts. Metadata (content)
-models were the only ones that reached long-tail and brand-new games.
+CI +0.0041 to +0.0058). ALS gained over recency popularity for highly active accounts. Item-item CF
+and content led on long-tail targets. Content also led the strict cold-item comparison.
 
-All numbers come from `reports/recsys/` and are reproduced with:
+All numbers come from `reports/recsys/`. With the source dataset available, rerun Pass 3 with:
 
 ```bash
 python -m src.recsys.experiment --config configs/recsys/steam.yaml
@@ -126,8 +126,8 @@ iterations). Inference is under 1 ms per account for every model, including exac
 * Personalisation pays off as history grows. For accounts with 20+ prior reviews, ALS scores
   NDCG@20 0.035 against 0.022 for recency popularity, the reverse of the overall result. The
   aggregate is dominated by sparse accounts, for whom "what is popular now" is the best guess.
-* Long-tail targets are reached only by item-item CF and content. Everything ALS-based and
-  everything popularity-based scores essentially zero there.
+* Item-item CF and content lead on long-tail targets. Popularity models score zero and
+  ALS-based models score much lower than either leader.
 
 ## 7. Cold start
 
@@ -253,7 +253,7 @@ Paired 95% intervals (NDCG@10):
   **worse in the primary window (−1.7%, interval −0.0019 to −0.0005)**. The per-bucket weighting is therefore
   not a reliable improvement over a single learned weight set; most of the gain over Pass 3 comes from learning weights
   on validation and from adding item-kNN as a third component.
-* **Adaptive vs strongest baseline:** +27% to +55% in every window, all intervals exclude zero.
+* **Adaptive vs validation-selected single baseline:** +27% to +55% in every window, all intervals exclude zero.
 * Learned blend vs fixed 50/50: positive in all windows.
 
 ### 12.2 Temporal confidence and the playtime-leakage question
@@ -270,17 +270,18 @@ inflation, not proof. The primary-window grid tested confidence weights that **d
 | date decay, half-life 90d, reg 300 | 0.0504 |
 | date decay × hours, half-life 180d, reg 1000 (α 20, 128 factors after refinement) | **0.0529** (selected) |
 
-Date-decayed confidence without playtime beats playtime-weighted confidence by about 25% on validation. Any leakage
-through playtime therefore does not explain ALS's performance; the best model gets most of its signal from recency.
-On test the selected ALS reaches 0.0595, **+17% over recency popularity** (paired interval excludes zero), compared with the
-Pass 3 result where ALS alone lost to recency popularity (−22%) on the same quarter. The weighting choice is the likely cause,
-but this is not a clean held-out confirmation: see 12.6. Date-decayed confidence was selected only in the primary window,
-and in Q3 2017 the (under-tuned) ALS lost to recency popularity (0.0378 against 0.0481, −21%).
+On primary-quarter validation, date decay alone improved on playtime-only confidence by about 25%.
+The selected model used date decay multiplied by playtime, so the test result still carries the crawl-time
+playtime risk. The selected ALS reached 0.0595 on the primary quarter's test data, **+17% over recency
+popularity** (paired interval excludes zero). Pass 3 had scored 22% below that baseline in the same quarter.
+The wider search also varied regularisation, factors and other parameters, which prevents isolating the
+cause of the change. See §12.7 for test reuse. The other four windows selected playtime-only confidence.
+In Q3 2017 ALS scored 0.0378 against recency popularity's 0.0481 (−21%).
 
 **Regularisation boundary:** the expanded grid (30–3000) has an interior optimum at the primary window (reg 300 for
 decay, 1000 for decay×hours). At reg ≥ 1000 binary/decay-only models collapse to near-zero scores; that collapse is real
 (the factors shrink to zero), not a bug. The cheaper rolling-window grid (hours/binary/decay:180 × reg 100/1000) did not include
-decay×hours and always picked a grid edge, so ALS in windows 1–4 is under-tuned. This likely explains why ALS is weak there.
+decay×hours and always picked a grid edge, so ALS in windows 1–4 is under-tuned. The results cannot isolate model quality from tuning budget.
 
 ### 12.3 Segments (primary window, NDCG@20, bootstrap intervals)
 
@@ -324,14 +325,14 @@ post-date the window; only the content baseline uses it, and that baseline is th
 * No neural sequence models (SASRec etc.) were tried, as the brief required; with the adaptive and temporal approaches now
   evaluated, they are the next candidate, alongside a decay×hours rolling grid and a wider λ range.
 
-### 12.6 Test-quarter reuse and multiple comparisons
+### 12.7 Test-quarter reuse and multiple comparisons
 
 * **The primary quarter is not untouched.** Pass 3 reported its test results on Q4 2017. The Pass 3.1 changes (temporal
   confidence, item-kNN as a third blend component, adaptive weights, the popularity penalty) were designed after those results
   were seen. Hyperparameters and weights were still chosen on validation only, but the choice of *what to try* was informed by
   the Q4 2017 test quarter. Primary-window figures are therefore reused rather than held out.
 * **What is better supported.** The four earlier windows were not used to design Pass 3.1, though they were run in the same
-  development period. Claims that hold in all five windows (blend over fixed 50/50, blend over the strongest baseline) are the
+  development period. Claims that hold in all five windows (blend over fixed 50/50, blend over the validation-selected baseline) are the
   most defensible. Claims that rest on the primary window alone (ALS +17% over recency popularity) are not.
 * **Multiplicity.** Nine models, five windows and several metrics are compared with unadjusted 95% intervals. Small single-window
   differences, such as the −1.7% adaptive-versus-learned result, should be read as indicative.

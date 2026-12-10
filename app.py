@@ -120,6 +120,9 @@ HEURISTIC_LABEL = "heuristic: subjective weights, not validated"
 
 PANEL_CLASSIFICATION = pd.DataFrame(
     [
+        {"Panel": "Recommendation Intelligence",
+         "Kind": "Model-generated",
+         "Basis": "Offline model comparisons from a separate benchmark of public Steam reviews"},
         {"Panel": "Events: weekly volume, matched event windows, Google Trends",
          "Kind": "Empirical aggregates",
          "Basis": "22,159 public comments (2021-09-13 to 2026-12-07) and one Google Trends series; counts and means only"},
@@ -145,33 +148,10 @@ PANEL_CLASSIFICATION = pd.DataFrame(
 def render_header() -> None:
     """Render title and project framing."""
     st.title("Kingdom Hearts IV Demand Intelligence")
-    st.info(
-        "**Dashboard data** — This release uses authored synthetic fixtures and retained "
-        "aggregate statistics. The original comment corpus is excluded from the release."
-    )
-    st.markdown("**What each panel shows**")
-    st.dataframe(PANEL_CLASSIFICATION, hide_index=True, width="stretch")
-    st.caption(
-        "Empirical NLP findings summarise the private development sample. Forecasting uses "
-        "retained weekly discussion aggregates. The scoring fixture and marketing-mix "
-        "simulation are synthetic demonstrations."
-    )
-    with st.expander("About this project", expanded=False):
-        st.markdown(
-            "**Problem:** Fan sentiment alone does not reveal whether discussion "
-            "signals purchase intent, reactivation, confusion, or churn risk.\n\n"
-            "**Method:** Public community discussion is cleaned, classified into an "
-            "eight-class behavioural intent taxonomy (rule baseline plus supervised "
-            "models evaluated with group-held-out splits), scored, aggregated into "
-            "weekly demand proxies and forecast. A separate synthetic marketing mix "
-            "model demonstrates identifiability diagnostics.\n\n"
-            "**Key finding:** Positive sentiment is not the same as behavioural "
-            "intent; nostalgia, new-customer interest, frustration, and confusion "
-            "need separate treatment.\n\n"
-            "**Validation:** A 200-row single-annotator audit corpus, group-aware "
-            "cross-validation and regression tests. All model results are "
-            "development-preliminary; see the Overview tab for status and limits."
-        )
+    st.caption("Separate studies of Steam review ranking and KH IV community discussion.")
+    with st.expander("Dashboard data guide"):
+        st.caption("This checkout contains aggregate reports and authored synthetic examples.")
+        st.dataframe(PANEL_CLASSIFICATION, hide_index=True, width="stretch")
 
 
 def render_demand_filters(signals_df: pd.DataFrame) -> dict[str, list[str]]:
@@ -345,7 +325,6 @@ def render_demand_tab(signals_df: pd.DataFrame, video_scores_df: pd.DataFrame) -
 
 def render_model_performance_tab() -> None:
     st.header("Model performance")
-    st.caption(f"Model status: {model_status()}")
     summary_path = ML_REPORT_DIR / "results_summary.csv"
     if not summary_path.exists():
         st.info(
@@ -626,7 +605,6 @@ def inference_method(model_dir, model_info: dict) -> tuple[str, str]:
 
 def render_live_inference_tab() -> None:
     st.header("Live inference")
-    st.caption(f"Model status: {model_status()}")
     st.warning(
         "Illustrative inference. A supervised model requires a compatible local model artefact or authorised labelled corpus."
     )
@@ -1159,144 +1137,39 @@ def overview_data() -> dict:
     }
 
 
-def _ci(interval) -> str:
-    if not interval:
-        return ""
-    return f" (group-bootstrap 95%: {interval[0]:.2f}–{interval[1]:.2f})"
-
-
 def render_overview_tab() -> None:
-    st.header("Overview")
+    from src.recsys import dashboard
+
+    st.header("Research findings")
+    study = dashboard.load_study()
+    if study:
+        dashboard.render_study_headline(st, study)
+
     data = overview_data()
-    st.markdown("### Can community discussion help a marketer decide what to investigate?")
-    st.markdown(
-        "This case study separates enthusiasm from expressed intent, ranks comments for human "
-        "review, and tests whether discussion proxies can be forecast. Start here, explore "
-        "paired model comparisons, then inspect errors before trying a scenario."
-    )
-
-    status = st.columns(3)
-    status[0].metric("NLP models", "Development")
-    status[0].caption("Preliminary; not final held-out performance.")
-    status[1].metric(
-        "Forecasting evidence",
-        "Demo sample" if data["forecast_sample_only"] else data["forecast_status"],
-    )
-    status[1].caption(f"Full-data run: `{data['full_data_status']}`.")
-    status[2].metric("Marketing mix model", "Synthetic")
-    status[2].caption("Simulated data. Not Square Enix data.")
-
-    st.subheader("What the data is")
-    sources = ", ".join(f"{k} {v}" for k, v in data["source_distribution"].items())
-    st.markdown(
-        f"- **Empirical NLP aggregates:** drawn from public YouTube and Reddit discussions about "
-        f"KH4. The human-labelled corpus has **{data['labelled_rows']} rows across "
-        f"{data['labelled_groups']} discussion groups** ({sources}); classes with no "
-        f"labelled rows: {', '.join(f'`{c}`' for c in data['empty_classes']) or 'none'}.\n"
-        "- **Dashboard demo:** synthetic fixture for exercising the scoring and display path.\n"
-        "- **Synthetic data:** the *Marketing Science Lab* and the synthetic mode of "
-        "the *Scenario Planner* use simulated spend and sales with known ground truth.\n"
-        "- Community discussion is not sales, revenue, or commercial demand."
-    )
-
-    st.subheader("Most defensible findings")
-    findings = []
     sentiment = data["sentiment_vs_intent"]
     if sentiment and sentiment["positive"] and sentiment["negative"]:
-        findings.append(
-            "**Sentiment is not behavioural intent.** In the human-labelled corpus, "
-            f"{sentiment['positive_general']} of {sentiment['positive']} VADER-positive "
-            f"comments ({sentiment['positive_general'] / sentiment['positive']:.0%}) are "
-            f"non-actionable discussion, while {sentiment['negative_actionable']} of "
-            f"{sentiment['negative']} negative comments "
-            f"({sentiment['negative_actionable'] / sentiment['negative']:.0%}) carry an "
-            "actionable signal (frustrated demand, confusion). Sample: 200 rows sampled "
-            "around rule behaviour, single annotator."
-        )
-    ranking = data["ranking"]
-    if ranking:
-        findings.append(
-            f"**Actionable-signal ranking is promising in development, with wide uncertainty.** "
-            f"Out-of-fold, group-held-out PR-AUC {ranking['pr_auc']:.2f}{_ci(ranking['pr_auc_95'])} "
-            f"against a base rate of {ranking['base_rate']:.2f}; Lift@10% "
-            f"{ranking['lift_at_10pct']:.1f}{_ci(ranking['lift_95'])} ({ranking['model']})."
-            + (
-                f" Against the regex rule baseline, {ranking['supervised_beating_rules']} of "
-                f"{ranking['supervised_compared_with_rules']} supervised models are better on "
-                "PR-AUC by a paired group bootstrap; the labelled sample is stratified on the "
-                "rule's own predictions, so this comparison is conditional on that design "
-                "(`reports/ml/evaluation_report.md`)."
-                if "supervised_compared_with_rules" in ranking
-                else ""
-            )
-            + " These original folds contain a cross-video near-duplicate pair; the Model "
-            "Comparison tab separates them from the linked-group sensitivity."
-        )
-    sensitivity = data["forecast_sensitivity"]
-    if sensitivity.get("available"):
-        findings.append(
-            "**No forecasting model is reliable on this history, and the "
-            "naive-vs-Bayesian ranking is not robust.** "
-            f"{sensitivity.get('verdict', '')} (Demo sample, not a measured result.)"
-        )
-    passed, total = data["mmm_checks"]
-    scenario = data["mmm_scenario"]
-    if passed is not None:
-        text = (
-            f"**The synthetic MMM shows its identifiability limits.** It passes "
-            f"{passed}/{total} recovery checks against known ground truth but swaps "
-            "the top two channels and under-attributes total media contribution."
-        )
-        if scenario:
-            text += (
-                f" A budget-neutral 20% social-to-video move changes simulated sales by "
-                f"{scenario['difference_mean']:+,.0f} (90% interval "
-                f"{scenario['difference_lower']:+,.0f} to {scenario['difference_upper']:+,.0f})."
-            )
-        findings.append(text)
-    for item in findings:
-        st.markdown(f"- {item}")
-
-    st.subheader("Limits and blocked work")
-    if data["first_pass_kappa"] is not None:
+        positive = sentiment["positive_general"] / sentiment["positive"]
+        negative = sentiment["negative_actionable"] / sentiment["negative"]
+        st.subheader("Behavioural intent in community discussion")
         st.markdown(
-            f"- One annotator; first-pass vs final label kappa "
-            f"{data['first_pass_kappa']:.2f} (a revision rate, not inter-annotator agreement)."
+            f"**{positive:.0%}** of VADER-positive comments were general discussion. "
+            f"**{negative:.0%}** of VADER-negative comments expressed an actionable signal."
         )
-    for item in BLOCKED_WORK:
-        st.markdown(f"- {item}")
-
-    with st.expander("From a signal to a marketing decision", expanded=True):
-        st.dataframe(pd.DataFrame([
-            {"Observed signal": "Confusion about where to start", "Review action": "Inspect examples; test onboarding content", "Evidence still needed": "Representative labels and a randomized content test"},
-            {"Observed signal": "Frustration during a news gap", "Review action": "Review communication themes", "Evidence still needed": "Repeated observations across independent threads"},
-            {"Observed signal": "Explicit interest or nostalgia", "Review action": "Form a reactivation research hypothesis", "Evidence still needed": "Consent-based first-party wishlist or conversion outcomes"},
-        ]), hide_index=True, width="stretch")
-    with st.expander("What would justify deployment?"):
+        st.caption(
+            f"Development sample of {data['labelled_rows']} selected comments across "
+            f"{data['labelled_groups']} discussions, labelled by one annotator."
+        )
         st.markdown(
-            "1. Freeze representative unseen discussion groups before further model choices.\n"
-            "2. Obtain independent human labels and adjudicate disagreements, including missing classes and Reddit.\n"
-            "3. Evaluate once under a predeclared ranking budget, calibration tolerance and review cost.\n"
-            "4. Validate temporal stability and a prospective human-review pilot with monitoring and rollback.\n"
-            "5. Use first-party outcomes and controlled experiments before making claims about sales or media ROI."
+            "Grouping a near-duplicate pair of discussions reversed the SVM and regex ranking. "
+            "See Model Comparison for both evaluations."
         )
 
-    st.subheader("Evidence")
-    links = {
-        "Portfolio readiness audit": "docs/PORTFOLIO_READINESS_AUDIT.md",
-        "Group-aware CV evaluation": "reports/ml/group_cv_report.md",
-        "Dataset and annotation audit": "reports/data_quality/dataset_audit.md",
-        "Full-data readiness": "reports/data_quality/full_data_readiness.md",
-        "Forecast report (demo)": "reports/demo_forecasting/forecast_report.md",
-        "Synthetic MMM report": "reports/mmm/mmm_report.md",
-    }
-    st.markdown(
-        "\n".join(
-            f"- {name} · `{path}`"
-            + ("" if Path(path).exists() else " (not generated in this deployment)")
-            for name, path in links.items()
+    with st.expander("Study limits and demonstrations"):
+        for item in BLOCKED_WORK:
+            st.markdown(f"- {item}")
+        st.markdown(
+            "- The forecasting results are exploratory. The marketing mix lab uses simulated data."
         )
-    )
 
 
 def _render_demand_intelligence() -> None:
@@ -1326,10 +1199,10 @@ def main() -> None:
         layout="wide",
     )
     render_header()
-    st.caption(f"Model status: {model_status()}")
 
     pages = [
         ("Overview", render_overview_tab),
+        ("Recommendation Intelligence", render_recommendation_tab),
         ("Demand Intelligence", _render_demand_intelligence),
         ("Model Performance", render_model_performance_tab),
         ("Model Comparison", render_model_comparison_tab),
@@ -1341,7 +1214,6 @@ def main() -> None:
         ("Marketing Science Lab", render_marketing_lab_tab),
         ("Scenario Planner", render_scenario_planner_tab),
         ("Live Inference", render_live_inference_tab),
-        ("Recommendation Intelligence", render_recommendation_tab),
     ]
     if not events_outputs_available():
         # Hidden only when the committed event-study aggregates are absent.

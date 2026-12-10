@@ -1,14 +1,14 @@
 # Beyond Search Volume: Evaluating the Incremental Predictive Value of Community Behavioural Signals in Gaming Demand Intelligence
 
-> **At a glance.** Independent research on two questions a games publisher faces: *which titles should each player see next*, and *what does community discussion reveal about demand that sentiment and search volume miss?*
+> **At a glance.** Independent research on questions a games publisher faces: *which titles should each player see next*, and *what does community discussion reveal about demand that sentiment and search volume miss?*
 >
-> * **Recommendation benchmark (public Steam reviews, five rolling quarters).** A blend of ALS, recency-weighted popularity and item-kNN, with weights learned on validation, beat a fixed 50/50 blend in all five test quarters (+7% to +24% NDCG@10) and the strongest single baseline in all five (+27% to +55%). Single-model ALS was not consistently better than recency popularity. [Section 6](#6-recommendation-intelligence-a-baseline-to-als-benchmark-on-public-steam-data)
+> * **Recommendation benchmark (public Steam reviews, five rolling quarters).** A blend of ALS, recency-weighted popularity and item-kNN, with weights learned on validation, beat a fixed 50/50 blend in all five test quarters (+7% to +24% NDCG@10) and the validation-selected single baseline in all five (+27% to +55%). Single-model ALS was not consistently better than recency popularity. [Section 6](#6-recommendation-intelligence-a-baseline-to-als-benchmark-on-public-steam-data)
 > * **Behavioural intent vs sentiment (200 labelled comments).** 73% of VADER-positive comments were general discussion, while 41% of VADER-negative comments carried an actionable signal. A development sample, not population estimates. [Section 1](#1-sentiment-versus-behavioural-intent)
 > * **Evaluation robustness.** Regrouping one near-duplicate pair of discussions reversed the NLP model ranking; neither model has an established advantage.
 >
-> Every number is an offline result. This project is not affiliated with Square Enix or Disney, uses no proprietary data, and makes no claim about revenue or retention. Steam data: no licence is stated by its publisher, so this repository redistributes no raw or row-level records and is for non-commercial research use only ([data card](docs/RECSYS_DATA_CARD.md)).
+> The benchmark and community results are offline. This independent project reports no revenue or retention outcomes. The Steam dataset’s publisher requests citation and lists no explicit licence. The repository shares aggregate findings for research and portfolio use ([data card](docs/RECSYS_DATA_CARD.md)).
 
-**The strongest result is that model rankings are unstable at this sample size.** On a development sample of 200 labelled Kingdom Hearts IV comments, the word-and-character SVM had higher average precision than regex rules for ranking actionable comments on the original discussion-group splits. Regrouping a single near-duplicate pair of discussions (23 → 22 splitting units) before splitting flipped that ordering. [Original evaluation](reports/ml/evaluation_report.md) · [Linked-group evaluation](reports/ml/leakage_sensitivity/report.md)
+**In the NLP evaluation, model rankings are unstable at this sample size.** On a development sample of 200 labelled Kingdom Hearts IV comments, the word-and-character SVM had higher average precision than regex rules for ranking actionable comments on the original discussion-group splits. Regrouping a single near-duplicate pair of discussions (23 → 22 splitting units) before splitting flipped that ordering. [Original evaluation](reports/ml/evaluation_report.md) · [Linked-group evaluation](reports/ml/leakage_sensitivity/report.md)
 
 | Stage 1 average precision | Original discussion groups | Near-duplicate-linked groups |
 | --- | ---: | ---: |
@@ -33,7 +33,7 @@ The same issue matters for recommenders. Repeated interactions with a title and 
 
 ## 3. Incremental information beyond attention
 
-Schaer, Kourentzes and Fildes (2022) studied forecasting competitors’ new video-game sales using pre-release Google Trends search traffic, the forecaster’s historical sales data and product characteristics. They report more than 18% higher predictive accuracy relative to models using internally available sales data and product characteristics alone in their study. That finding establishes a reason to include search interest in the baseline for the proposed experiment. [“Predictive competitive intelligence with prerelease online search traffic,” *Production and Operations Management*, 31(10), 3823–3839](https://doi.org/10.1111/poms.13790) · [Original article record and abstract](https://eprints.lancs.ac.uk/id/eprint/178567/)
+Schaer, Kourentzes and Fildes (2022) studied forecasting competitors’ new video-game sales using pre-release Google Trends search traffic, the forecaster’s historical sales data and product characteristics. They report higher predictive accuracy when adding search traffic to their historical sales and product features. That finding establishes a reason to include search interest in the baseline for the proposed experiment. [“Predictive competitive intelligence with prerelease online search traffic,” *Production and Operations Management*, 31(10), 3823–3839](https://doi.org/10.1111/poms.13790) · [Original article record and abstract](https://eprints.lancs.ac.uk/id/eprint/178567/)
 
 **H1 · Untested.** Lagged community behavioural-intent features improve forecasts of future search interest beyond historical search interest, known events and conventional social-attention features such as views and comment volume.
 
@@ -52,35 +52,35 @@ The [applied case study](docs/APPLIED_DECISION_SCIENCE.md) describes the baselin
 
 This is a descriptive comparison of YouTube comments on five selected trailer videos, two from the June 2026 Nintendo Direct and three from D23 2026. Each window is anchored at its own video's verified publication time. In matched 2-hour, 24-hour, 7-day and 28-day windows, every D23 video was more positive and less often actionable under the regex rules than every June video. Over the first 7 days, actionable rates were 2.9–4.6% across the D23 videos and 7.2–7.7% across the June videos. Mean VADER compound was 0.18–0.25 for D23 and 0.11–0.14 for June. Dropping any single video does not change the direction. Comment-level confidence intervals are reported but understate the uncertainty, because comments cluster within five videos. Most of the actionable gap is June's higher share of `frustrated_demand`. That label comes from a regex rule whose precision on these comments has not been validated. June drew more comments per video, while D23's pooled total is closer because it has an extra video. Comment persistence did not differ consistently between events. In Google Trends, June peaked higher (100 against 62) and D23 held a longer tail, with similar total excess search over 28 days.
 
-These are differences between two events across five chosen videos. They do not generalise to overall KH4 demand. The comparison is limited by different channels, staggered D23 uploads, top-level comments only, rule-derived labels, and survivorship. About 2.7% of June's first-hours comments were deleted later, and D23's deletion rate is unknown. The forecasting gate is blocked for substantive use: the weekly table is not volume-representative, the primary target needs an authorised labelled corpus, and coverage since April is five YouTube videos with a six-week gap. No forecast was fitted. [Event-study memo](docs/EVENT_STUDY_MEMO.md) · [Matched-window chart](reports/event_study/matched_windows.png) · [Tables](reports/event_study/)
+These are differences between two events across five chosen videos. They do not generalise to overall KH4 demand. The comparison is limited by different channels, staggered D23 uploads, top-level comments only, rule-derived labels, and survivorship. About 2.6% of June's early snapshot comments were missing at re-fetch, and D23's deletion rate is unknown. The forecasting gate is blocked for substantive use: the weekly table is not volume-representative, the primary target needs an authorised labelled corpus, and coverage since April is five YouTube videos with a six-week gap. No forecast was fitted. [Event-study memo](docs/EVENT_STUDY_MEMO.md) · [Matched-window chart](reports/event_study/matched_windows.png) · [Tables](reports/event_study/)
 
 ## 6. Recommendation Intelligence: a baseline-to-ALS benchmark on public Steam data
 
-This section uses a **separate public dataset**: 4.83M dated Steam reviews by 2.5M pseudonymous accounts on 15k games (McAuley Lab, UCSD). A review is a weak engagement proxy. It is not a purchase, and none of this data touches the KH4 discussion corpus. The task is to predict which games an account reviews in the next quarter, using global chronological splits, full-catalogue ranking, history-only preprocessing, validation-only model selection and user-level paired bootstrap intervals.
+This section uses a **separate public dataset**: a processed sample of 4.83M dated Steam reviews by 2.5M pseudonymous accounts on 15k games (McAuley Lab, UCSD). A review is a weak engagement proxy. It is not a purchase, and none of this data touches the KH4 discussion corpus. The task is to predict which games an account reviews in the next quarter, using global chronological splits, full-catalogue ranking, history-only preprocessing, validation-only model selection and user-level paired bootstrap intervals.
 
 | Test quarter (Q4 2017, 50k accounts) | NDCG@10 [95% CI] | Recall@20 | Catalogue coverage@20 |
 | --- | --- | ---: | ---: |
 | Global popularity | 0.0388 [0.0375, 0.0400] | 0.135 | 0.2% |
-| **Recency-weighted popularity** (strongest baseline) | 0.0511 [0.0497, 0.0524] | 0.159 | 0.2% |
+| **Recency-weighted popularity** (validation-selected baseline) | 0.0511 [0.0497, 0.0524] | 0.159 | 0.2% |
 | Item-item CF | 0.0355 [0.0343, 0.0367] | 0.097 | 82.9% |
 | Content (genres, specs, developer, publisher) | 0.0099 [0.0092, 0.0106] | 0.023 | 82.0% |
 | Implicit ALS (own CG implementation) | 0.0398 [0.0385, 0.0411] | 0.104 | 6.6% |
 | Hybrid ALS + content | 0.0401 [0.0388, 0.0414] | 0.106 | 11.1% |
 | **Blend ALS + recency popularity** | **0.0560** [0.0547, 0.0574] | 0.177 | 4.9% |
 
-**ALS alone scored 22% below time-decayed popularity.** Only the ALS + recency blend beat the strongest baseline: +9.6% NDCG@10, paired CI +0.0041 to +0.0058, within this one quarter. ALS outperforms popularity for accounts with 20+ prior reviews. Long-tail targets were reached only by item-item CF and content models. For games with no prior reviews, metadata similarity scored about 50× random. These are offline results on review data and carry no claim about revenue or retention. H3 above (community features for cold-start ranking) remains untested: this benchmark contains no community-discussion features. [Case study and A/B design](docs/RECOMMENDER_CASE_STUDY.md) · [Data card](docs/RECSYS_DATA_CARD.md) · [Results](reports/recsys/)
+**ALS alone scored 22% below time-decayed popularity.** Only the ALS + recency blend beat the strongest baseline: +9.6% NDCG@10, paired CI +0.0041 to +0.0058, within this one quarter. ALS outperformed recency popularity on NDCG@20 for accounts with 20+ prior reviews. Item-item CF and content had the highest long-tail NDCG@20. For previously released games with no prior reviews, metadata similarity scored about 53× random on NDCG@10. These are offline results on review data and carry no claim about revenue or retention. H3 above (community features for cold-start ranking) remains untested: this benchmark contains no community-discussion features. [Case study and A/B design](docs/RECOMMENDER_CASE_STUDY.md) · [Data card](docs/RECSYS_DATA_CARD.md) · [Results](reports/recsys/)
 
 ```bash
 pip install -e '.[ml]'
 # download steam_reviews.json.gz and steam_games.json.gz from mcauleylab.ucsd.edu/public_datasets/data/steam/
 # into data/private/recsys/raw/ (git-ignored), then:
-python -m src.recsys.experiment --config configs/recsys/steam.yaml        # ~40 min on 4 cores; ran within a 16 GB container
+python -m src.recsys.experiment --config configs/recsys/steam.yaml
 python -m src.recsys.experiment --config configs/recsys/ci_fixture.yaml   # synthetic fixture, seconds
 ```
 
-**Pass 3.1 (adaptive blending, five rolling quarters, Q4 2016 – Q4 2017).** A blend of ALS, recency popularity and item-kNN, with weights learned on validation per user-history bucket, beat the fixed 50/50 blend in all five test quarters (+7% to +24% NDCG@10, paired intervals exclude zero) and the strongest baseline by +27% to +55%. It beat a single learned weight set in four quarters but lost by 1.7% in the primary quarter, so per-bucket weighting is not a reliable gain on its own. ALS with date-decayed confidence beat playtime-only weighting by about 25% on validation and beat recency popularity by 17% in the primary quarter. That quarter is the same one Pass 3 reported on, and the Pass 3.1 changes were designed after seeing it, so treat the primary-quarter figures as reused rather than held out. Across the four other quarters, where the cheaper grid left ALS under-tuned, ALS beat recency popularity in three and lost in Q3 2017 (0.0378 against 0.0481, −21%). The blend results above are the robust finding; single-model ALS is not. A validation-tuned popularity penalty raised coverage from 21–61% to 35–82% with at most a 1% NDCG loss. The conclusions hold under three identity-filter policies. Many models and windows are compared at 95% without a multiple-comparison correction, so isolated small differences should be read cautiously.
+**Pass 3.1 (adaptive blending, five rolling quarters, Q4 2016 – Q4 2017).** A blend of ALS, recency popularity and item-kNN, with weights learned on validation per user-history bucket, beat the fixed 50/50 blend in all five test quarters (+7% to +24% NDCG@10, paired intervals exclude zero) and the validation-selected single baseline by +27% to +55%. It beat a single learned weight set in four quarters but lost by 1.7% in the primary quarter, so per-bucket weighting is not a reliable gain on its own. Date decay alone beat playtime-only confidence by about 25% on primary-quarter validation. The selected ALS combined date decay with playtime and beat recency popularity by 17% on that quarter’s test data. That quarter is the same one Pass 3 reported on, and the Pass 3.1 changes were designed after seeing it, so treat the primary-quarter figures as reused rather than held out. Across the four other quarters, where ALS selected playtime-only confidence from a narrower grid, ALS beat recency popularity in three and lost in Q3 2017 (0.0378 against 0.0481, −21%). The blend results above are the robust finding; single-model ALS is not. A validation-tuned popularity penalty raised coverage from 21–61% to 35–82% with NDCG@10 changes of −1.0% to +1.2%. In the primary quarter the adaptive blend beat the fixed blend and validation-selected baseline under all three identity-filter policies. Many models and windows are compared at 95% without a multiple-comparison correction, so isolated small differences should be read cautiously.
 
-**Data licence.** The McAuley Lab Steam dataset states no licence, only a citation request. This repository commits aggregate metrics and game-level summaries only, never raw or row-level records, and the results are for non-commercial research and portfolio use. A commercial deployment would need its own data. Details and remaining risks: [case study §12](docs/RECOMMENDER_CASE_STUDY.md#12-pass-31-adaptive-blending-temporal-confidence-and-rolling-validation).
+**Data licence.** The McAuley Lab Steam dataset states no licence, only a citation request. This repository commits aggregate metrics and game-level summaries only, never raw or row-level records, and the results are for non-commercial research and portfolio use. The publisher's citation request does not establish redistribution or commercial-use rights. Details and remaining risks: [case study §12](docs/RECOMMENDER_CASE_STUDY.md#12-pass-31-adaptive-blending-temporal-confidence-and-rolling-validation).
 
 ## Supporting demonstrations
 
@@ -93,7 +93,7 @@ The weights in `src/score.py` are subjective exploratory heuristics. The dashboa
 
 ## Technical highlights
 
-Each item can be reproduced from this checkout unless it is marked otherwise.
+The checkout contains the code and aggregate reports. [Claim-to-evidence matrix](docs/CLAIMS.md)
 
 - Real timestamp recovery and weekly temporal aggregation, with provenance metadata (`src/timestamps.py`, `src/temporal.py`). The canonical weekly table covers 22,159 public comments from 2021-09-13 to 2026-12-07.
 - Retrospective matched-window event study (2 hours to 28 days) with video-level comparison, survivorship and leave-one-video-out checks (`src/event_study.py`).
@@ -103,7 +103,7 @@ Each item can be reproduced from this checkout unless it is marked otherwise.
 - Synthetic Bayesian marketing mix model with adstock, saturation, ground-truth recovery checks and posterior scenarios (`src/mmm/`).
 - Implicit ALS (conjugate-gradient, confidence-weighted), item-item CF, content and hybrid recommenders with leakage-controlled chronological evaluation and paired user bootstrap (`src/recsys/`).
 - Streamlit dashboard and an optional thin FastAPI service, both reading generated aggregates.
-- CI-tested modular Python on Python 3.10–3.12.
+- Modular Python with a cross-version CI matrix.
 - Supervised behavioural-intent NLP with group-aware cross-validation and calibrated actionable probabilities (`src/ml/`). The code is here, but retraining or re-evaluating **requires the private labelled corpus**. The stored reports are aggregates.
 
 ## Architecture
@@ -134,11 +134,7 @@ Blue nodes are observed public data, green nodes are derived aggregates, amber n
 
 ## Dashboard
 
-The first screen states whether each panel shows empirical aggregates, model output, heuristic scores or synthetic data. The demand, activation and risk scores are labelled as heuristic: subjective weights, not validated. Both screenshots were rendered from a clean checkout containing only committed aggregates.
-
-![Dashboard first screen: what each panel shows](docs/images/dashboard_overview.png)
-
-![Events tab: weekly volume and matched windows by video](docs/images/dashboard_events.png)
+The overview leads with the rolling recommender benchmark and community evidence. The panel guide identifies the source and evidence type for each view. Demand, activation and risk scores use exploratory heuristics.
 
 ## Run locally
 
@@ -147,4 +143,4 @@ python -m pip install -e '.[ml,app]'
 streamlit run app.py
 ```
 
-The [hosted dashboard](https://kh4-demand-intel.streamlit.app/) is public; free Streamlit apps sleep when idle, so the first load can take about 30 seconds. The local dashboard displays the retained aggregate reports and labels its authored synthetic fixtures. Live Inference discloses its rule fallback when a compatible local model and authorised corpus are both unavailable. The [architecture diagram](docs/ARCHITECTURE.md) explains the components. The [release review notes](docs/RELEASE_REVIEW.md) cover private inputs, software checks, the API, and historical repository exposure.
+The [hosted dashboard](https://kh4-demand-intel.streamlit.app/) may run an earlier revision. The local dashboard displays the retained aggregate reports and labels its authored synthetic fixtures. Live Inference discloses its rule fallback when a compatible local model and authorised corpus are both unavailable. The [architecture diagram](docs/ARCHITECTURE.md) explains the components. The [release review notes](docs/RELEASE_REVIEW.md) cover private inputs, software checks, the API, and historical repository exposure.

@@ -31,6 +31,9 @@ jobs:
       - name: Lint with ruff
         run: ruff check src/ tests/ scripts/ app.py
 
+      - name: Privacy and numeric claims gate
+        run: pytest -q tests/test_privacy.py tests/test_claims.py
+
       - name: Package import check
         run: |
           python - <<'PY'
