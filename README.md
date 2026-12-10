@@ -2,6 +2,8 @@
 
 > **At a glance.** Independent research on questions a games publisher faces: *which titles should each player see next*, and *what does community discussion reveal about demand that sentiment and search volume miss?*
 >
+> **Companion project.** KH4 Demand Intel covers sentiment and behavioural intent in Kingdom Hearts IV community discussion. This repository includes the game recommendation benchmark on public Steam reviews. [KH4 Demand Intel](https://github.com/Ghobi-A/kh4-demand-intel)
+>
 > * **Recommendation benchmark (public Steam reviews, five rolling quarters).** A blend of ALS, recency-weighted popularity and item-kNN, with weights learned on validation, beat a fixed 50/50 blend in all five test quarters (+7% to +24% NDCG@10) and the validation-selected single baseline in all five (+27% to +55%). Single-model ALS was not consistently better than recency popularity. [Section 6](#6-recommendation-intelligence-a-baseline-to-als-benchmark-on-public-steam-data)
 > * **Behavioural intent vs sentiment (200 labelled comments).** 73% of VADER-positive comments were general discussion, while 41% of VADER-negative comments carried an actionable signal. A development sample, not population estimates. [Section 1](#1-sentiment-versus-behavioural-intent)
 > * **Evaluation robustness.** Regrouping one near-duplicate pair of discussions reversed the NLP model ranking; neither model has an established advantage.
