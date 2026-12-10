@@ -84,6 +84,16 @@ python -m src.recsys.experiment --config configs/recsys/ci_fixture.yaml   # synt
 
 **Data licence.** The McAuley Lab Steam dataset states no licence, only a citation request. This repository commits aggregate metrics and game-level summaries only, never raw or row-level records, and the results are for non-commercial research and portfolio use. The publisher's citation request does not establish redistribution or commercial-use rights. Details and remaining risks: [case study §12](docs/RECOMMENDER_CASE_STUDY.md#12-pass-31-adaptive-blending-temporal-confidence-and-rolling-validation).
 
+### Industry relevance: recommendation and marketing decision science
+
+Square Enix's public write-up of its [Single Gamer View customer data platform](https://cloud.google.com/blog/products/data-analytics/square-enix-builds-a-customer-data-platform-with-google-cloud) (Google Cloud blog, June 2024) describes long-tail catalogue recommendations, behavioural feedback loops and marketing mix modelling as live concerns for a games publisher. This project touches the same questions on public data:
+
+* **Accuracy versus catalogue exposure.** Across five rolling quarters, a validation-tuned popularity penalty raised top-20 catalogue coverage from 21–61% to 35–82%, while NDCG@10 changed by −1.0% to +1.2%. Coverage measures how much of the catalogue is shown, not whether players found those titles relevant or bought them, so this is evidence of broader exposure, not of long-tail engagement or uplift. [Rolling results](reports/recsys/study/rolling_test_results.csv)
+* **From offline ranking to incremental impact.** The [proposed A/B design](docs/RECOMMENDER_CASE_STUDY.md#hypothetical-ab-test) sets out how an offline gain would be tested against recommendation-attributed conversion, with guardrails.
+* **Demand signals and marketing measurement.** The companion KH4 research studies external demand signals, and this repository includes a marketing mix demonstration on synthetic data.
+
+None of this is an implementation of Single Gamer View or uses Square Enix data, and none of it is a validated commercial outcome.
+
 ## Supporting demonstrations
 
 | Demonstration | What the checkout contains |
