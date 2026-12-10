@@ -6,4 +6,4 @@ seaborn>=0.13.0
 jupyter>=1.0.0
 vaderSentiment>=3.3.2
 pytest>=7.4.0
-ruff>=0.1.0
+ruff>=0.1.0,<0.16  # matches pyproject [dev]; 0.16+ enables rules this codebase does not yet satisfy

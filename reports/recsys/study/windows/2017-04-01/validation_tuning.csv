@@ -1,0 +1,16 @@
+family,params,val_ndcg@10
+popularity,{},0.030122738183219713
+recency_popularity,"{""half_life_days"": 14}",0.04054306287379575
+recency_popularity,"{""half_life_days"": 30}",0.0404448645308183
+recency_popularity,"{""half_life_days"": 60}",0.03369519081766173
+recency_popularity,"{""half_life_days"": 120}",0.031143027151018122
+item_knn,"{""k"": 100, ""shrink"": 100}",0.035568485237368316
+item_knn,"{""k"": 400, ""shrink"": 100}",0.03555644231795493
+content,{},0.011262378782887586
+als,"{""confidence"": ""hours"", ""reg"": 100, ""alpha"": 5.0, ""factors"": 64, ""stage"": 1, ""fit_seconds"": 49.3}",0.03728358533954729
+als,"{""confidence"": ""hours"", ""reg"": 1000, ""alpha"": 5.0, ""factors"": 64, ""stage"": 1, ""fit_seconds"": 47.2}",0.03640586739237762
+als,"{""confidence"": ""binary"", ""reg"": 100, ""alpha"": 5.0, ""factors"": 64, ""stage"": 1, ""fit_seconds"": 50.2}",0.031120793680732846
+als,"{""confidence"": ""binary"", ""reg"": 1000, ""alpha"": 5.0, ""factors"": 64, ""stage"": 1, ""fit_seconds"": 50.0}",0.0
+als,"{""confidence"": ""decay"", ""reg"": 100, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 180.0, ""stage"": 1, ""fit_seconds"": 54.0}",0.03565529147030614
+als,"{""confidence"": ""decay"", ""reg"": 1000, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 180.0, ""stage"": 1, ""fit_seconds"": 57.8}",3.9199134489337674e-06
+fixed_blend_50_50,"{""weight"": 0.5}",0.04929893156205997

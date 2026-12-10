@@ -1,0 +1,52 @@
+# Pass 3.1 validation study. Run:  python -m src.recsys.study --config configs/recsys/study.yaml
+# Every value that affects a reported number lives here. All selection uses validation windows.
+seed: 42
+data:
+  reviews: data/private/recsys/raw/steam_reviews.json.gz
+  games: data/private/recsys/raw/steam_games.json.gz
+  processed_dir: data/private/recsys/processed
+windows:
+  # Test quarters [T, T+3m); validation [T-3m, T). History thins before mid-2016 (see eda.json),
+  # so five quarterly windows are used. The primary window repeats the Pass 3 split.
+  test_starts: ["2016-10-01", "2017-01-01", "2017-04-01", "2017-07-01", "2017-10-01"]
+  primary: "2017-10-01"
+evaluation:
+  ks: [5, 10, 20]
+  val_users: 20000
+  test_users: 30000
+  bootstrap: 1000
+content_fields: [genres, specs, developer, publisher]
+search:
+  recency_popularity:
+    half_life_days: [14, 30, 60, 120]
+  item_knn:
+    k_shrink: [[100, 100], [400, 100]]
+  als:
+    iterations: 15
+    min_user_interactions: 2
+    cg_steps: 3
+    # Primary window: confidence scheme x regularisation, extending past the Pass 3 edge
+    # (reg=100), then refinements around the stage-1 winner.
+    primary_grid:
+      confidence: ["hours", "binary", "decay:90", "decay:180", "decay:365", "decay_hours:180"]
+      reg: [30, 100, 300, 1000, 3000]
+      alpha: [5.0]
+      factors: [64]
+      refine: [{alpha: 1.0}, {alpha: 20.0}, {factors: 128}]
+    # Other windows: a compact grid declared before any rolling results were seen.
+    rolling_grid:
+      confidence: ["hours", "binary", "decay:180"]
+      reg: [100, 1000]
+      alpha: [5.0]
+      factors: [64]
+adaptive:
+  step: 0.1                 # convex weight grid over (ALS, recency popularity, item-item CF)
+  min_bucket_users: 300     # smaller history buckets fall back to global weights
+diversity:
+  lambdas: [0.0, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0]
+  tolerance: 0.02           # largest penalty losing <=2% validation NDCG@10 (pre-declared)
+identity_sensitivity:
+  policies: [drop_ambiguous_names, keep_all_names, steam_id_only]
+output:
+  report_dir: reports/recsys
+  study_dir: reports/recsys/study

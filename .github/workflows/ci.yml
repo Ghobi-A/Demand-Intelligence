@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, codex/research-grade-review, release/pass-1-sanitisation]
   pull_request:
-    branches: [main, claude/kh4-demand-intel-audit-wkjyal]
+    branches: [main]
 
 jobs:
   lint-and-test:
@@ -30,6 +30,9 @@ jobs:
 
       - name: Lint with ruff
         run: ruff check src/ tests/ scripts/ app.py
+
+      - name: Privacy and numeric claims gate
+        run: pytest -q tests/test_privacy.py tests/test_claims.py
 
       - name: Package import check
         run: |
@@ -120,6 +123,24 @@ jobs:
           test -f /tmp/ci-forecasting/model_comparison.csv
           test -f /tmp/ci-forecasting/forecast_report.md
           test -f /tmp/ci-forecasting/bias_flags.json
+
+      - name: Recommender pipeline smoke test (synthetic fixture)
+        run: |
+          python -m src.recsys.fixture --out /tmp/recsys-fixture-check
+          python -m src.recsys.experiment --config configs/recsys/ci_fixture.yaml
+          test -f /tmp/recsys-ci/reports/results.json
+          test -f /tmp/recsys-ci/reports/paired_vs_strongest_baseline.csv
+          python - <<'PY'
+          import json
+          r = json.load(open("/tmp/recsys-ci/reports/results.json"))
+          assert r["data_type"] == "public_benchmark_aggregate", r["data_type"]
+          assert r["test"]["diagnostics"]["evaluated_users"] > 0
+          print("recsys smoke OK")
+          PY
+          python -m src.recsys.study --config configs/recsys/study_ci.yaml
+          test -f /tmp/recsys-study-ci/study/rolling_paired.csv
+          test -f /tmp/recsys-study-ci/study/identity_sensitivity.csv
+          python scripts/check_recsys_outputs.py reports/recsys
 
       - name: Synthetic MMM generation check
         run: |

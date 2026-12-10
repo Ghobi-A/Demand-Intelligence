@@ -1,0 +1,43 @@
+family,params,val_ndcg@10
+popularity,{},0.03202713769408393
+recency_popularity,"{""half_life_days"": 14}",0.04752853328468425
+recency_popularity,"{""half_life_days"": 30}",0.0477607262563605
+recency_popularity,"{""half_life_days"": 60}",0.04867587969385537
+recency_popularity,"{""half_life_days"": 120}",0.04811496400811862
+item_knn,"{""k"": 100, ""shrink"": 100}",0.0353076199966072
+item_knn,"{""k"": 400, ""shrink"": 100}",0.03628765367371984
+content,{},0.010140011728045942
+als,"{""confidence"": ""hours"", ""reg"": 30, ""alpha"": 5.0, ""factors"": 64, ""stage"": 1, ""fit_seconds"": 49.0}",0.03677355337796215
+als,"{""confidence"": ""hours"", ""reg"": 100, ""alpha"": 5.0, ""factors"": 64, ""stage"": 1, ""fit_seconds"": 54.4}",0.037277770303736135
+als,"{""confidence"": ""hours"", ""reg"": 300, ""alpha"": 5.0, ""factors"": 64, ""stage"": 1, ""fit_seconds"": 56.0}",0.03644525601015456
+als,"{""confidence"": ""hours"", ""reg"": 1000, ""alpha"": 5.0, ""factors"": 64, ""stage"": 1, ""fit_seconds"": 55.2}",0.04056303387998156
+als,"{""confidence"": ""hours"", ""reg"": 3000, ""alpha"": 5.0, ""factors"": 64, ""stage"": 1, ""fit_seconds"": 60.0}",0.03673833923229305
+als,"{""confidence"": ""binary"", ""reg"": 30, ""alpha"": 5.0, ""factors"": 64, ""stage"": 1, ""fit_seconds"": 51.9}",0.032604208044734934
+als,"{""confidence"": ""binary"", ""reg"": 100, ""alpha"": 5.0, ""factors"": 64, ""stage"": 1, ""fit_seconds"": 57.3}",0.031306536801526716
+als,"{""confidence"": ""binary"", ""reg"": 300, ""alpha"": 5.0, ""factors"": 64, ""stage"": 1, ""fit_seconds"": 53.3}",0.034346819970185426
+als,"{""confidence"": ""binary"", ""reg"": 1000, ""alpha"": 5.0, ""factors"": 64, ""stage"": 1, ""fit_seconds"": 49.5}",0.020876092560115914
+als,"{""confidence"": ""binary"", ""reg"": 3000, ""alpha"": 5.0, ""factors"": 64, ""stage"": 1, ""fit_seconds"": 61.4}",3.154648767857288e-05
+als,"{""confidence"": ""decay"", ""reg"": 30, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 90.0, ""stage"": 1, ""fit_seconds"": 58.5}",0.0307865753414167
+als,"{""confidence"": ""decay"", ""reg"": 100, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 90.0, ""stage"": 1, ""fit_seconds"": 54.2}",0.039573208027097975
+als,"{""confidence"": ""decay"", ""reg"": 300, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 90.0, ""stage"": 1, ""fit_seconds"": 49.1}",0.0503934882376831
+als,"{""confidence"": ""decay"", ""reg"": 1000, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 90.0, ""stage"": 1, ""fit_seconds"": 61.9}",3.154648767857288e-05
+als,"{""confidence"": ""decay"", ""reg"": 3000, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 90.0, ""stage"": 1, ""fit_seconds"": 98.5}",2.5e-05
+als,"{""confidence"": ""decay"", ""reg"": 30, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 180.0, ""stage"": 1, ""fit_seconds"": 58.2}",0.03178476578519053
+als,"{""confidence"": ""decay"", ""reg"": 100, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 180.0, ""stage"": 1, ""fit_seconds"": 49.6}",0.03445489384632023
+als,"{""confidence"": ""decay"", ""reg"": 300, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 180.0, ""stage"": 1, ""fit_seconds"": 53.9}",0.049288723108168515
+als,"{""confidence"": ""decay"", ""reg"": 1000, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 180.0, ""stage"": 1, ""fit_seconds"": 59.6}",2.5e-05
+als,"{""confidence"": ""decay"", ""reg"": 3000, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 180.0, ""stage"": 1, ""fit_seconds"": 82.0}",1.4453241315894395e-05
+als,"{""confidence"": ""decay"", ""reg"": 30, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 365.0, ""stage"": 1, ""fit_seconds"": 60.0}",0.03197195845507981
+als,"{""confidence"": ""decay"", ""reg"": 100, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 365.0, ""stage"": 1, ""fit_seconds"": 62.3}",0.03201810764802565
+als,"{""confidence"": ""decay"", ""reg"": 300, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 365.0, ""stage"": 1, ""fit_seconds"": 54.5}",0.05060068028704605
+als,"{""confidence"": ""decay"", ""reg"": 1000, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 365.0, ""stage"": 1, ""fit_seconds"": 69.0}",3.9453241315894394e-05
+als,"{""confidence"": ""decay"", ""reg"": 3000, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 365.0, ""stage"": 1, ""fit_seconds"": 72.0}",1.781035935540111e-05
+als,"{""confidence"": ""decay_hours"", ""reg"": 30, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 180.0, ""stage"": 1, ""fit_seconds"": 69.7}",0.03784830329401216
+als,"{""confidence"": ""decay_hours"", ""reg"": 100, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 180.0, ""stage"": 1, ""fit_seconds"": 64.5}",0.03750540732908946
+als,"{""confidence"": ""decay_hours"", ""reg"": 300, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 180.0, ""stage"": 1, ""fit_seconds"": 67.8}",0.044696043156406816
+als,"{""confidence"": ""decay_hours"", ""reg"": 1000, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 180.0, ""stage"": 1, ""fit_seconds"": 61.6}",0.05137489302908517
+als,"{""confidence"": ""decay_hours"", ""reg"": 3000, ""alpha"": 5.0, ""factors"": 64, ""half_life_days"": 180.0, ""stage"": 1, ""fit_seconds"": 73.8}",3.154648767857288e-05
+als,"{""confidence"": ""decay_hours"", ""reg"": 1000, ""alpha"": 1.0, ""factors"": 64, ""half_life_days"": 180.0, ""stage"": 2}",2.1533827903669654e-05
+als,"{""confidence"": ""decay_hours"", ""reg"": 1000, ""alpha"": 20.0, ""factors"": 64, ""half_life_days"": 180.0, ""stage"": 2}",0.05217465604550348
+als,"{""confidence"": ""decay_hours"", ""reg"": 1000, ""alpha"": 20.0, ""factors"": 128, ""half_life_days"": 180.0, ""stage"": 2}",0.05292961540195881
+fixed_blend_50_50,"{""weight"": 0.5}",0.05716613272792642

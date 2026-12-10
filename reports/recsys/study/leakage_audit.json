@@ -1,0 +1,90 @@
+{
+  "playtime": {
+    "within_game_spearman_age_vs_hours": 0.031243870142923895,
+    "median_hours_by_review_year": {
+      "2010": 18.6,
+      "2011": 18.9,
+      "2012": 22.0,
+      "2013": 16.0,
+      "2014": 12.9,
+      "2015": 12.9,
+      "2016": 15.5,
+      "2017": 16.6,
+      "2018": 13.0
+    },
+    "share_missing": 0.0033757590283443714,
+    "interpretation": "Field semantics are undocumented (Steam shows both 'hrs on record' and 'hrs at review time'). Treated as potentially post-cutoff; ALS variants without playtime are evaluated."
+  },
+  "metadata": {
+    "items_with_release_date": 0.9997369632406129,
+    "items_first_review_before_release_date": 0.08877490629315447,
+    "items_first_review_>30d_before_release": 0.06214243440520813,
+    "note": "Reviews before the listed release date indicate early access or re-dated store pages; the release date is therefore not a reliable availability signal, so the main candidate set uses observed history instead.",
+    "fields_used_by_content_model": [
+      "genres",
+      "specs",
+      "developer",
+      "publisher"
+    ],
+    "fields_excluded_as_possibly_post_cutoff": [
+      "tags",
+      "sentiment",
+      "price",
+      "discount_price",
+      "early_access"
+    ]
+  },
+  "per_cutoff": [
+    {
+      "cutoff": "2016-10-01",
+      "history_max_date": "2016-09-30",
+      "targets_min_date": "2016-10-01",
+      "history_target_pair_overlap": 0,
+      "duplicate_pairs_in_history": 0,
+      "candidate_items": 9245,
+      "candidates_with_listed_release_after_cutoff": 231,
+      "target_share_on_items_unseen_in_history": 0.1348650957412697
+    },
+    {
+      "cutoff": "2017-01-01",
+      "history_max_date": "2016-12-31",
+      "targets_min_date": "2017-01-01",
+      "history_target_pair_overlap": 0,
+      "duplicate_pairs_in_history": 0,
+      "candidate_items": 10242,
+      "candidates_with_listed_release_after_cutoff": 203,
+      "target_share_on_items_unseen_in_history": 0.127127757688814
+    },
+    {
+      "cutoff": "2017-04-01",
+      "history_max_date": "2017-03-31",
+      "targets_min_date": "2017-04-01",
+      "history_target_pair_overlap": 0,
+      "duplicate_pairs_in_history": 0,
+      "candidate_items": 11217,
+      "candidates_with_listed_release_after_cutoff": 187,
+      "target_share_on_items_unseen_in_history": 0.1752696337179511
+    },
+    {
+      "cutoff": "2017-07-01",
+      "history_max_date": "2017-06-30",
+      "targets_min_date": "2017-07-01",
+      "history_target_pair_overlap": 0,
+      "duplicate_pairs_in_history": 0,
+      "candidate_items": 12143,
+      "candidates_with_listed_release_after_cutoff": 145,
+      "target_share_on_items_unseen_in_history": 0.1712103345218855
+    },
+    {
+      "cutoff": "2017-10-01",
+      "history_max_date": "2017-09-30",
+      "targets_min_date": "2017-10-01",
+      "history_target_pair_overlap": 0,
+      "duplicate_pairs_in_history": 0,
+      "candidate_items": 13545,
+      "candidates_with_listed_release_after_cutoff": 92,
+      "target_share_on_items_unseen_in_history": 0.16763730654511602
+    }
+  ],
+  "user_eligibility": "Evaluated users must have history before the cutoff and at least one target in the window. Conditioning on future activity is standard for offline top-K evaluation and applies identically to every model, but it means metrics describe users who return."
+}
