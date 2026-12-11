@@ -1,0 +1,239 @@
+{
+  "event_id": "tga_2026_december",
+  "north_america_event_date": "2026-12-10",
+  "publication_source": "YouTube Data API videos.list, corroborated by watch-page datePublished",
+  "snapshot_schedule_status": "planned_not_activated",
+  "youtube_videos": [
+    {
+      "video_id": "l_HJrT2ZUMM",
+      "channel_handle": "thegameawards",
+      "upload_language": "en",
+      "role": "event_organiser",
+      "published_at": "2026-12-11T01:51:39Z",
+      "duration_seconds": 106,
+      "planned_snapshots": {
+        "1h": "2026-12-11T02:51:39Z",
+        "3h": "2026-12-11T04:51:39Z",
+        "6h": "2026-12-11T07:51:39Z",
+        "12h": "2026-12-11T13:51:39Z",
+        "24h": "2026-12-12T01:51:39Z",
+        "48h": "2026-12-13T01:51:39Z",
+        "72h": "2026-12-14T01:51:39Z",
+        "168h": "2026-12-18T01:51:39Z"
+      },
+      "api_title": "Kingdom Hearts IV World Premiere Trailer from The Game Awards 2026",
+      "api_channel_title": "thegameawards",
+      "api_channel_id": "UCqDS7KWjAPKv-7ZSlro9OiQ"
+    },
+    {
+      "video_id": "FBlKkt0Vj3Y",
+      "channel_handle": "KingdomHearts",
+      "upload_language": "en",
+      "role": "publisher",
+      "published_at": "2026-12-11T01:44:23Z",
+      "duration_seconds": 87,
+      "planned_snapshots": {
+        "1h": "2026-12-11T02:44:23Z",
+        "3h": "2026-12-11T04:44:23Z",
+        "6h": "2026-12-11T07:44:23Z",
+        "12h": "2026-12-11T13:44:23Z",
+        "24h": "2026-12-12T01:44:23Z",
+        "48h": "2026-12-13T01:44:23Z",
+        "72h": "2026-12-14T01:44:23Z",
+        "168h": "2026-12-18T01:44:23Z"
+      },
+      "api_title": "KINGDOM HEARTS IV - TGA 2026 Trailer",
+      "api_channel_title": "KINGDOM HEARTS",
+      "api_channel_id": "UCCyrXyelKeXFx5KDgldMmNw"
+    },
+    {
+      "video_id": "IJo8cwH2hYA",
+      "channel_handle": "squareenix",
+      "upload_language": "ja",
+      "role": "publisher",
+      "published_at": "2026-12-11T01:43:13Z",
+      "duration_seconds": 87,
+      "planned_snapshots": {
+        "1h": "2026-12-11T02:43:13Z",
+        "3h": "2026-12-11T04:43:13Z",
+        "6h": "2026-12-11T07:43:13Z",
+        "12h": "2026-12-11T13:43:13Z",
+        "24h": "2026-12-12T01:43:13Z",
+        "48h": "2026-12-13T01:43:13Z",
+        "72h": "2026-12-14T01:43:13Z",
+        "168h": "2026-12-18T01:43:13Z"
+      },
+      "api_title": "KINGDOM HEARTS IV | TGA 2026 トレーラー",
+      "api_channel_title": "スクウェア・エニックス",
+      "api_channel_id": "UC6SmH9mR82nj28_NNg_rZvA"
+    }
+  ],
+  "reddit_threads": [
+    {
+      "id": "1yhzino",
+      "subreddit": "KingdomHearts",
+      "role": "trailer",
+      "status": "search_discovery_only",
+      "url": "https://www.reddit.com/r/KingdomHearts/comments/1yhzino/"
+    },
+    {
+      "id": "1yha2pa",
+      "subreddit": "KingdomHearts",
+      "role": "show_mega_thread",
+      "status": "search_discovery_only",
+      "url": "https://www.reddit.com/r/KingdomHearts/comments/1yha2pa/"
+    },
+    {
+      "id": "1yhzj2u",
+      "subreddit": "Games",
+      "role": "trailer",
+      "status": "search_discovery_only",
+      "url": "https://www.reddit.com/r/Games/comments/1yhzj2u/"
+    },
+    {
+      "id": "1yhzj05",
+      "subreddit": "JRPG",
+      "role": "trailer",
+      "status": "search_discovery_only",
+      "url": "https://www.reddit.com/r/JRPG/comments/1yhzj05/"
+    },
+    {
+      "id": "1yh8k0l",
+      "subreddit": "GamingLeaksAndRumours",
+      "role": "anticipation",
+      "status": "search_discovery_only",
+      "url": "https://www.reddit.com/r/GamingLeaksAndRumours/comments/1yh8k0l/"
+    }
+  ],
+  "anticipation": {
+    "en_registration_date_reported": "2026-11-24",
+    "en_registry_public_date_reported": "2026-12-07",
+    "ja_registration_date_reported": "2026-12-04",
+    "ja_registry_public_date_reported": "2026-12-09",
+    "public_coverage_date": "2026-12-10",
+    "source": "https://www.khinsider.com/news/Disney-Registers-KH4-The-Game-Awards-Trailer-on-Entertainment-Identifier-Registry-19778"
+  },
+  "observations": [
+    {
+      "video_id": "l_HJrT2ZUMM",
+      "observed_at": "2026-12-11T02:08:52.330Z",
+      "source": "watch_page",
+      "likes": 196,
+      "displayed_comments": 27,
+      "displayed_views": null
+    },
+    {
+      "video_id": "l_HJrT2ZUMM",
+      "observed_at": "2026-12-11T02:10:24.545Z",
+      "source": "watch_page",
+      "likes": 196,
+      "displayed_comments": 27,
+      "displayed_views": "2.8K"
+    },
+    {
+      "video_id": "FBlKkt0Vj3Y",
+      "observed_at": "2026-12-11T02:10:24.543Z",
+      "source": "watch_page",
+      "likes": 5513,
+      "displayed_comments": 826,
+      "displayed_views": "5.4K"
+    },
+    {
+      "video_id": "IJo8cwH2hYA",
+      "observed_at": "2026-12-11T02:10:24.544Z",
+      "source": "watch_page",
+      "likes": null,
+      "displayed_comments": null,
+      "displayed_views": "3.2K",
+      "comment_status": "disabled",
+      "comment_status_observed_at": "2026-12-11T02:10:28.957Z"
+    }
+  ],
+  "api_observations": [
+    {
+      "video_id": "l_HJrT2ZUMM",
+      "started_at": "2026-12-11T02:11:59.415708+00:00",
+      "statistics_observed_at": "2026-12-11T02:12:06.193328+00:00",
+      "metadata_status": "ok",
+      "api_published_at": "2026-12-11T01:51:39Z",
+      "statistics": {
+        "viewCount": "3245",
+        "likeCount": "223",
+        "favoriteCount": "0",
+        "commentCount": "30"
+      },
+      "comments_started_at": "2026-12-11T02:12:06.194088+00:00",
+      "comments_status": "ok",
+      "top_level_rows": 27,
+      "missing_created_at": 0,
+      "cap_reached": false,
+      "ended_at": "2026-12-11T02:12:09.737417+00:00",
+      "target_at": null
+    },
+    {
+      "video_id": "FBlKkt0Vj3Y",
+      "started_at": "2026-12-11T02:12:09.737579+00:00",
+      "statistics_observed_at": "2026-12-11T02:12:12.904970+00:00",
+      "metadata_status": "ok",
+      "api_published_at": "2026-12-11T01:44:23Z",
+      "statistics": {
+        "viewCount": "5599",
+        "likeCount": "5791",
+        "favoriteCount": "0",
+        "commentCount": "879"
+      },
+      "comments_started_at": "2026-12-11T02:12:12.905315+00:00",
+      "comments_status": "ok",
+      "top_level_rows": 732,
+      "missing_created_at": 0,
+      "cap_reached": false,
+      "ended_at": "2026-12-11T02:12:40.541960+00:00",
+      "target_at": null
+    },
+    {
+      "video_id": "IJo8cwH2hYA",
+      "started_at": "2026-12-11T02:12:40.542307+00:00",
+      "statistics_observed_at": "2026-12-11T02:12:43.784537+00:00",
+      "metadata_status": "ok",
+      "api_published_at": "2026-12-11T01:43:13Z",
+      "statistics": {
+        "viewCount": "3388",
+        "favoriteCount": "0"
+      },
+      "comments_started_at": "2026-12-11T02:12:43.784891+00:00",
+      "comments_status": "comments_disabled",
+      "ended_at": "2026-12-11T02:12:49.128459+00:00",
+      "target_at": null
+    }
+  ],
+  "api_access_checks": {
+    "youtube": {
+      "initial_status": "no_api_key_unauthenticated_probe_403",
+      "initial_attempt_at": "2026-12-11T02:09:17Z",
+      "authorised_run_started_at": "2026-12-11T02:11:59.415400+00:00",
+      "status": "available"
+    },
+    "reddit": {
+      "observed_at": "2026-12-11T02:09:17Z",
+      "status": "no_oauth_credentials_unauthenticated_probe_timeout"
+    }
+  },
+  "nlp_freeze": {
+    "baseline_commit": "a6848ebacb276ecf11e72457f94d4afd2a401d50",
+    "tracked_code_pinned": [
+      "src/intent.py",
+      "src/sentiment.py",
+      "src/ml",
+      "requirements.txt",
+      "pyproject.toml"
+    ],
+    "fitted_artifacts_status": "missing_in_checkout_evaluation_blocked",
+    "evaluation_performed": false
+  },
+  "reddit_clock_video_id": "FBlKkt0Vj3Y",
+  "earliest_snapshot": {
+    "started_at": "2026-12-11T02:11:59.415400+00:00",
+    "ended_at": "2026-12-11T02:12:49.128812+00:00",
+    "reddit_status": "missing_approved_oauth_credentials"
+  }
+}
