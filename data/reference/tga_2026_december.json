@@ -228,12 +228,38 @@
       "pyproject.toml"
     ],
     "fitted_artifacts_status": "missing_in_checkout_evaluation_blocked",
-    "evaluation_performed": false
+    "evaluation_performed": false,
+    "reconstruction_status": "blocked_missing_pre_event_labelled_audit"
   },
   "reddit_clock_video_id": "FBlKkt0Vj3Y",
   "earliest_snapshot": {
     "started_at": "2026-12-11T02:11:59.415400+00:00",
     "ended_at": "2026-12-11T02:12:49.128812+00:00",
     "reddit_status": "missing_approved_oauth_credentials"
+  },
+  "reply_observation": {
+    "started_at": "2026-12-11T02:17:04.425901+00:00",
+    "ended_at": "2026-12-11T02:17:36.759557+00:00",
+    "sampling": "parents with positive reply_count in the source snapshot",
+    "videos": [
+      {
+        "video_id": "FBlKkt0Vj3Y",
+        "parents_selected": 30,
+        "prior_snapshot_reply_count_sum": 123,
+        "replies_returned": 141,
+        "parent_requests_failed": 0
+      },
+      {
+        "video_id": "l_HJrT2ZUMM",
+        "parents_selected": 2,
+        "prior_snapshot_reply_count_sum": 3,
+        "replies_returned": 2,
+        "parent_requests_failed": 0
+      }
+    ]
+  },
+  "japanese_evaluation": {
+    "status": "blocked",
+    "reason": "Official Japanese upload has comments disabled; no alternate authorised sampling source verified"
   }
 }
