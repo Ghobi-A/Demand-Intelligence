@@ -58,6 +58,8 @@ This is a descriptive comparison of YouTube comments on five selected trailer vi
 
 These are differences between two events across five chosen videos. They do not generalise to overall KH4 demand. The comparison is limited by different channels, staggered D23 uploads, top-level comments only, rule-derived labels, and survivorship. About 2.6% of June's early snapshot comments were missing at re-fetch, and D23's deletion rate is unknown. The forecasting gate is blocked for substantive use: the weekly table is not volume-representative, the primary target needs an authorised labelled corpus, and coverage since April is five YouTube videos with a six-week gap. No forecast was fitted. [Event-study memo](docs/EVENT_STUDY_MEMO.md) · [Matched-window chart](reports/event_study/matched_windows.png) · [Tables](reports/event_study/)
 
+**December TGA preliminary results.** The first authorised capture yielded 759 top-level comments. The matched 20-minute analysis and its limits are in the [TGA preliminary report](docs/TGA_2026_PRELIMINARY.md).
+
 ## 6. Recommendation Intelligence: a baseline-to-ALS benchmark on public Steam data
 
 This section uses a **separate public dataset**: a processed sample of 4.83M dated Steam reviews by 2.5M pseudonymous accounts on 15k games (McAuley Lab, UCSD). A review is a weak engagement proxy. It is not a purchase, and none of this data touches the KH4 discussion corpus. The task is to predict which games an account reviews in the next quarter, using global chronological splits, full-catalogue ranking, history-only preprocessing, validation-only model selection and user-level paired bootstrap intervals.
