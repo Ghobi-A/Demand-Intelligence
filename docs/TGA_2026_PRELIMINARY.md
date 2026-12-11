@@ -40,3 +40,7 @@ python -m src.tga_preliminary \
   --snapshot-directory data/private/raw/tga_2026_december/20261211T021159.415400Z \
   --output reports/tga_2026_december/preliminary.json
 ```
+
+## Supplementary IGN media upload
+
+[IGN’s upload](https://www.youtube.com/watch?v=4_6pQY1diaw) was published at 01:49:00 UTC. At 02:25:01 UTC, the API returned 14,240 views, 868 likes and 118 video comments. The collector saved 100 top-level comments, all timestamped. The first 20 minutes contained 66 eligible comments, with 34 VADER-positive (51.5%), mean compound +0.187, and one actionable regex hit (1.5%). The source is a third-party media upload with its own audience and collection time. The original two-upload comparison retains its original denominator. [IGN aggregate results](../reports/tga_2026_december/ign_earliest.json)

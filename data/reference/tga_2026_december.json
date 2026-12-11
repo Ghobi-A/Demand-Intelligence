@@ -66,6 +66,27 @@
       "api_title": "KINGDOM HEARTS IV | TGA 2026 トレーラー",
       "api_channel_title": "スクウェア・エニックス",
       "api_channel_id": "UC6SmH9mR82nj28_NNg_rZvA"
+    },
+    {
+      "video_id": "4_6pQY1diaw",
+      "channel_handle": "IGN",
+      "upload_language": "en",
+      "role": "third_party_media",
+      "published_at": "2026-12-11T01:49:00Z",
+      "duration_seconds": 87,
+      "planned_snapshots": {
+        "1h": "2026-12-11T02:49:00Z",
+        "3h": "2026-12-11T04:49:00Z",
+        "6h": "2026-12-11T07:49:00Z",
+        "12h": "2026-12-11T13:49:00Z",
+        "24h": "2026-12-12T01:49:00Z",
+        "48h": "2026-12-13T01:49:00Z",
+        "72h": "2026-12-14T01:49:00Z",
+        "168h": "2026-12-18T01:49:00Z"
+      },
+      "api_title": "Kingdom Hearts 4 - Official Haunted Mansion Trailer | The Game Awards 2026",
+      "api_channel_title": "IGN",
+      "api_channel_id": "UCKy1dAqELo0zrOtPkf0eTMw"
     }
   ],
   "reddit_threads": [
@@ -261,5 +282,34 @@
   "japanese_evaluation": {
     "status": "blocked",
     "reason": "Official Japanese upload has comments disabled; no alternate authorised sampling source verified"
-  }
+  },
+  "supplementary_api_observations": [
+    {
+      "role": "third_party_media",
+      "started_at": "2026-12-11T02:24:55.870440+00:00",
+      "ended_at": "2026-12-11T02:25:05.447257+00:00",
+      "youtube": [
+        {
+          "video_id": "4_6pQY1diaw",
+          "started_at": "2026-12-11T02:24:55.870741+00:00",
+          "statistics_observed_at": "2026-12-11T02:25:01.964803+00:00",
+          "metadata_status": "ok",
+          "api_published_at": "2026-12-11T01:49:00Z",
+          "statistics": {
+            "viewCount": "14240",
+            "likeCount": "868",
+            "favoriteCount": "0",
+            "commentCount": "118"
+          },
+          "comments_started_at": "2026-12-11T02:25:01.965393+00:00",
+          "comments_status": "ok",
+          "top_level_rows": 100,
+          "missing_created_at": 0,
+          "cap_reached": false,
+          "ended_at": "2026-12-11T02:25:05.447127+00:00",
+          "target_at": null
+        }
+      ]
+    }
+  ]
 }
