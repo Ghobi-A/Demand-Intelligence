@@ -234,6 +234,9 @@ def main(argv=None) -> int:
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     power = None
+    committed_power = args.output_dir / "power.csv"
+    if args.no_power and committed_power.exists():
+        power = pd.read_csv(committed_power)
     if not args.no_power:
         n_weeks = 270
         if args.trends and not args.power_only:
@@ -252,7 +255,7 @@ def main(argv=None) -> int:
     events = load_events(args.events) if args.events.exists() else None
     result = run_h1(trends, weekly, events, config)
     provenance = {
-        "trends_path": str(args.trends.relative_to(REPO_ROOT))
+        "trends_path": str(args.trends.resolve().relative_to(REPO_ROOT))
         if args.trends.resolve().is_relative_to(REPO_ROOT) else args.trends.name,
         "trends_sha256": file_hash(args.trends),
         "weekly_sha256": file_hash(args.weekly),

@@ -127,4 +127,17 @@ trailer-week snapshots.
 
 ## Deviations
 
-None yet.
+Recorded after the data arrived. None changes the model, features, decision
+rule or gate.
+
+1. **Trends window.** The first request (2021-09-12 to 2026-12-12) returned
+   monthly values, because Google gives weekly values only for ranges of up to
+   five years. It was discarded without analysis. The re-request covered
+   2021-12-13 to 2026-12-12 and returned 261 weekly values on one scale. The 13
+   weeks lost at the start held 1 comment and fall inside the 52-week training
+   burn-in. `scripts/fetch_trends.py` now refuses non-weekly output.
+2. **Provenance bug.** The run script failed while recording the input path
+   (a relative-path error) before writing any output. This was fixed with no
+   analytical change.
+
+Result: [docs/H1_TRENDS_RESULT.md](H1_TRENDS_RESULT.md).

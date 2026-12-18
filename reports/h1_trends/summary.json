@@ -1,0 +1,73 @@
+{
+  "status": "evaluable",
+  "gate_reasons": [],
+  "verdict": "not_supported",
+  "aligned_weeks": 261,
+  "first_week": "2021-12-12",
+  "last_week": "2026-12-06",
+  "origins_by_horizon": {
+    "1": 206,
+    "2": 204,
+    "3": 202,
+    "4": 200
+  },
+  "spike_weeks_primary": 9,
+  "config": {
+    "horizons": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "primary_horizon": 1,
+    "min_train": 52,
+    "ridge_alpha": 1.0,
+    "block_length": 4,
+    "n_bootstrap": 2000,
+    "alpha_level": 0.05,
+    "seed": 20261218,
+    "min_origins": 52,
+    "min_test_spikes": 3,
+    "spike_multiple": 2.0,
+    "spike_baseline_weeks": 8
+  },
+  "feature_sets": {
+    "search": [
+      "ylog_l0",
+      "ylog_l1",
+      "ylog_l2",
+      "target_event_active",
+      "target_event_decay"
+    ],
+    "attention": [
+      "ylog_l0",
+      "ylog_l1",
+      "ylog_l2",
+      "target_event_active",
+      "target_event_decay",
+      "log_comments_l0",
+      "log_comments_l1"
+    ],
+    "intent": [
+      "ylog_l0",
+      "ylog_l1",
+      "ylog_l2",
+      "target_event_active",
+      "target_event_decay",
+      "log_comments_l0",
+      "log_comments_l1",
+      "log_actionable_l0",
+      "log_actionable_l1",
+      "actionable_rate_l0",
+      "high_intent_rate_l0",
+      "frustrated_demand_rate_l0"
+    ]
+  },
+  "provenance": {
+    "trends_path": "data/reference/trends/kh4_trends_weekly.csv",
+    "trends_sha256": "dcc392c5aec863b2",
+    "weekly_sha256": "ca208b4b2cb4161d",
+    "events_sha256": "6208713c338be4fe",
+    "git_commit": "f97c979"
+  }
+}

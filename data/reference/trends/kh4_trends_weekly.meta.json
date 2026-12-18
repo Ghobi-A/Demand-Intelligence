@@ -1,0 +1,11 @@
+{
+  "source": "Google Trends via pytrends interest_over_time",
+  "keyword": "Kingdom Hearts 4",
+  "timeframe": "2021-12-13 2026-12-12",
+  "geo": "worldwide",
+  "property": "web search",
+  "tz": 0,
+  "rows": 261,
+  "dropped_partial_final_period": false,
+  "fetched_at_utc": "2026-12-18T14:17:48+00:00"
+}

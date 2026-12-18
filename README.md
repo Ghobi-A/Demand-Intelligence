@@ -8,6 +8,7 @@
 >
 > * **Recommendation benchmark (public Steam reviews, five rolling quarters).** A blend of ALS, recency-weighted popularity and item-kNN, with weights learned on validation, beat a fixed 50/50 blend in all five test quarters (+7% to +24% NDCG@10) and the validation-selected single baseline in all five (+27% to +55%). Single-model ALS was not consistently better than recency popularity. [Section 6](#6-recommendation-intelligence-a-baseline-to-als-benchmark-on-public-steam-data)
 > * **Behavioural intent vs sentiment (200 labelled comments).** 73% of VADER-positive comments were general discussion, while 41% of VADER-negative comments carried an actionable signal. A development sample, not population estimates. [Section 1](#1-sentiment-versus-behavioural-intent)
+> * **Search-interest forecasting (H1, plan committed before data).** Behavioural-intent features did not improve walk-forward Google Trends forecasts, and neither did comment volume. A power check committed beforehand shows the comment table is too sparse to detect even a large effect, so the fix is collection, not modelling. [Section 3](#3-incremental-information-beyond-attention)
 > * **Evaluation robustness.** Regrouping one near-duplicate pair of discussions reversed the NLP model ranking; neither model has an established advantage.
 >
 > The benchmark and community results are offline. This independent project reports no revenue or retention outcomes. The Steam dataset’s publisher requests citation and lists no explicit licence. The repository shares aggregate findings for research and portfolio use ([data card](docs/RECSYS_DATA_CARD.md)).
@@ -21,7 +22,7 @@
 
 On the linked splits, the paired SVM-minus-rules 95% interval was −0.157 to +0.088. With 200 labels, evaluation design choices move results as much as model choice does. Linking changed both the separation of repeated wording and the composition of the folds, so the change cannot be attributed entirely to leakage. The interval spans zero, leaving neither model with an established advantage. [Paired differences](reports/ml/leakage_sensitivity/paired_differences.csv) · [Research review](docs/RESEARCH_REVIEW.md)
 
-**Research question.** Does the meaning of community discussion add predictive value beyond search interest, social attention and known events? Could those signals also improve first-party forecasts or help rank titles with little interaction history? This independent project has evaluated how to identify actionable discussion. The incremental forecasting and recommendation hypotheses remain untested.
+**Research question.** Does the meaning of community discussion add predictive value beyond search interest, social attention and known events? Could those signals also improve first-party forecasts or help rank titles with little interaction history? This independent project has evaluated how to identify actionable discussion. A pre-specified test of H1 on public search data did not support it but had too little power to rule it out. H2 and H3 remain untested.
 
 ## 1. Sentiment versus behavioural intent
 
@@ -39,9 +40,11 @@ The same issue matters for recommenders. Repeated interactions with a title and 
 
 Schaer, Kourentzes and Fildes (2022) studied forecasting competitors’ new video-game sales using pre-release Google Trends search traffic, the forecaster’s historical sales data and product characteristics. They report higher predictive accuracy when adding search traffic to their historical sales and product features. That finding establishes a reason to include search interest in the baseline for the proposed experiment. [“Predictive competitive intelligence with prerelease online search traffic,” *Production and Operations Management*, 31(10), 3823–3839](https://doi.org/10.1111/poms.13790) · [Original article record and abstract](https://eprints.lancs.ac.uk/id/eprint/178567/)
 
-**H1 · Untested.** Lagged community behavioural-intent features improve forecasts of future search interest beyond historical search interest, known events and conventional social-attention features such as views and comment volume.
+**H1 · Tested: not supported, underpowered.** Lagged community behavioural-intent features improve forecasts of future search interest beyond historical search interest, known events and conventional social-attention features such as views and comment volume.
 
-Compare both feature sets on the same future target, forecast origins and horizons. Use the same modelling and tuning protocol and hold out later periods. The current demo forecasts discussion-derived quantities. It has no search-interest target and provides no estimate of H1. [Proposed design](docs/APPLIED_DECISION_SCIENCE.md#h1-future-search-interest) · [Forecast validation](docs/FORECASTING.md#validation-design)
+The [analysis plan](docs/H1_TRENDS_PLAN.md) was committed before the weekly Google Trends series for "Kingdom Hearts 4" was fetched. The test forecast search interest one to four weeks ahead from 206 walk-forward origins (December 2022 to November 2026). Three nested ridge models shared every setting: search history and events, then comment volume, then intent. At one week, adding intent to the volume model gave a relative MAE of 1.021, a mean difference of +0.03 index points (95% block-bootstrap interval −0.02 to +0.07). Comment volume added nothing either. No model anticipated a reveal spike.
+
+The null is not evidence against H1. A synthetic power check, committed with the plan, applied the same test to worlds with a planted intent effect. At the table's median of 3 comments a week it detected a large effect in 1% of worlds; at about 60 comments a week, in 71%. Testing H1 needs continuous comment collection; a better model would not fix this. [Result memo](docs/H1_TRENDS_RESULT.md) · [Full tables](reports/h1_trends/report.md)
 
 ## 4. First-party forecasting and recommendation cold start
 

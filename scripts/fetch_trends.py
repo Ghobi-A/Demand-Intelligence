@@ -1,10 +1,11 @@
 """Fetch weekly Google Trends interest for the H1 experiment.
 
-    python scripts/fetch_trends.py --start 2021-09-12 --end 2026-12-12
+    python scripts/fetch_trends.py --start 2021-12-13 --end 2026-12-12
 
 Writes ``data/reference/trends/kh4_trends_weekly.csv`` (``date,index``) and a
-``.meta.json`` sidecar recording the request. A range longer than about nine
-months makes Google return Sunday-start weekly values on one 0-100 scale.
+``.meta.json`` sidecar recording the request. Ranges from about nine months
+to five years return Sunday-start weekly values on one 0-100 scale; longer
+ranges return monthly values, which the script refuses.
 
 Google Trends values are sampled, so a repeat request can differ slightly. The
 sidecar records when the request was made; re-fetching is a new input with a
@@ -31,7 +32,7 @@ DEFAULT_OUTPUT = REPO_ROOT / "data/reference/trends/kh4_trends_weekly.csv"
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--keyword", default=TRENDS_KEYWORD)
-    parser.add_argument("--start", default="2021-09-12")
+    parser.add_argument("--start", default="2021-12-13")
     parser.add_argument("--end", required=True)
     parser.add_argument("--geo", default="", help="Empty for worldwide")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
@@ -45,6 +46,12 @@ def main(argv=None) -> int:
     frame = client.interest_over_time()
     if frame.empty:
         raise SystemExit("Google Trends returned no data")
+    spacing = frame.index.to_series().diff().dropna().dt.days
+    if not spacing.eq(7).all():
+        raise SystemExit(
+            f"Google returned {int(spacing.median())}-day spacing, not weekly. Weekly values "
+            "come only for ranges of at most five years; shorten --start."
+        )
     partial = bool(frame.get("isPartial", False).astype(bool).any())
     frame = frame[~frame["isPartial"].astype(bool)] if "isPartial" in frame else frame
     out = frame[[args.keyword]].rename(columns={args.keyword: "index"})

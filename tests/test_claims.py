@@ -224,9 +224,27 @@ def matrix():
             for line in doc.splitlines() if line.startswith("| `")]
 
 
+def h1_values():
+    folder = "reports/h1_trends/"
+    primary = only(report(folder + "comparisons.csv"), horizon="1", challenger="intent",
+                   incumbent="attention", stratum="all")
+    power = [r for r in report(folder + "power.csv") if float(r["effect"]) == 0.4]
+    sparse = only(power, regime="kh4_like")
+    dense = only(power, regime="integer_index_comment_base_4")
+    return {
+        "h1.origins": str(report(folder + "summary.json")["origins_by_horizon"]["1"]),
+        "h1.relative_mae": f"{float(primary['relative_mae']):.3f}",
+        "h1.interval": (f"{float(primary['diff_ci_low']):+.2f} to "
+                        f"{float(primary['diff_ci_high']):+.2f}").replace("-", "−"),
+        "h1.sparse_comments": f"{float(sparse['median_weekly_comments']):.0f}",
+        "h1.power_sparse": f"{float(sparse['rejection_rate']):.0%}",
+        "h1.power_dense": f"{float(dense['rejection_rate']):.0%}",
+    }
+
+
 @pytest.fixture(scope="module")
 def recomputed():
-    return nlp_values() | event_values() | benchmark_values() | rolling_values()
+    return nlp_values() | event_values() | benchmark_values() | rolling_values() | h1_values()
 
 
 @pytest.mark.parametrize(("claim", "description", "value", "source", "status"), matrix(),
@@ -319,3 +337,11 @@ def test_readme_prose_displays_reconciled_values(recomputed):
     for name, model in (("Word-and-character SVM", "char_word_svm"), ("Regex rules", "rules")):
         assert (f"| {name} | {values[f'nlp.{model}.original']} | "
                 f"{values[f'nlp.{model}.linked']} |") in README
+
+
+def test_readme_displays_the_h1_values():
+    values = h1_values()
+    for claim, value in values.items():
+        assert value in README, claim
+    assert f"{values['h1.relative_mae']}, a mean difference" in README
+    assert f"interval {values['h1.interval']})" in README

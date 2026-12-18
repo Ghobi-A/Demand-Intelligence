@@ -101,6 +101,11 @@ Reconciled means the README value was recomputed or checked against committed ag
 | `roll.fixed_weights` | Fixed ALS and recency blend weights | 50/50 | `reports/recsys/study/windows/2017-10-01/selection.json` | Reconciled |
 | `roll.decay_gain` | Date decay alone vs playtime-only confidence, primary validation | 25% | `reports/recsys/study/windows/2017-10-01/validation_tuning.csv` | Reconciled |
 | `roll.policies` | Primary-quarter identity policies where blend beat both baselines | 3 | `reports/recsys/study/identity_sensitivity.csv` | Reconciled |
-| `hyp.H1` | Incremental future search-interest forecasting | H1 | `docs/APPLIED_DECISION_SCIENCE.md` | Untested |
+| `h1.origins` | H1 walk-forward origins at one week | 206 | `reports/h1_trends/summary.json` | Reconciled |
+| `h1.relative_mae` | H1 intent vs volume-only relative MAE at one week | 1.021 | `reports/h1_trends/comparisons.csv` | Reconciled |
+| `h1.interval` | H1 intent vs volume-only mean difference interval at one week | −0.02 to +0.07 | `reports/h1_trends/comparisons.csv` | Reconciled |
+| `h1.sparse_comments` | Median weekly comments in the KH4-like power setting | 3 | `reports/h1_trends/power.csv` | Reconciled |
+| `h1.power_sparse` | H1 power for a large effect at the KH4-like volume | 1% | `reports/h1_trends/power.csv` | Reconciled |
+| `h1.power_dense` | H1 power for a large effect at about 60 comments a week | 71% | `reports/h1_trends/power.csv` | Reconciled |
 | `hyp.H2` | First-party wishlist or preorder forecasting | H2 | `docs/APPLIED_DECISION_SCIENCE.md` | Untested |
 | `hyp.H3` | Recommendation cold start with community inputs | H3 | `docs/APPLIED_DECISION_SCIENCE.md` | Untested |
