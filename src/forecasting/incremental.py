@@ -80,6 +80,37 @@ FEATURE_SETS: tuple[FeatureSet, ...] = (
     ),
 )
 
+# Scheduled-event calendar (exploratory, added after the H1 result; see
+# docs/EVENT_CALENDAR_ANALYSIS.md). Features describe the target week as known at
+# the origin: only events whose date had been announced by then count.
+CALENDAR_COLUMNS = ("showcase_in_target_week", "showcase_in_prior_week", "franchise_in_target_week")
+
+CALENDAR_FEATURE_SETS: tuple[FeatureSet, ...] = (
+    FeatureSet("search", "Search history + events known at origin", SEARCH_COLUMNS),
+    FeatureSet(
+        "search_calendar",
+        "search + scheduled showcases known at origin",
+        SEARCH_COLUMNS + CALENDAR_COLUMNS,
+    ),
+    FeatureSet(
+        "attention_calendar",
+        "search_calendar + comment volume",
+        SEARCH_COLUMNS + CALENDAR_COLUMNS + ATTENTION_COLUMNS,
+    ),
+    FeatureSet(
+        "intent_calendar",
+        "attention_calendar + behavioural-intent features",
+        SEARCH_COLUMNS + CALENDAR_COLUMNS + ATTENTION_COLUMNS + INTENT_COLUMNS,
+    ),
+)
+
+CALENDAR_COMPARISONS: tuple[tuple[str, str], ...] = (
+    ("search_calendar", "search"),
+    ("intent_calendar", "attention_calendar"),
+    ("attention_calendar", "search_calendar"),
+    ("search_calendar", "naive"),
+)
+
 # (challenger, incumbent). The first pair is the pre-specified primary test.
 COMPARISONS: tuple[tuple[str, str], ...] = (
     ("intent", "attention"),
@@ -236,8 +267,54 @@ def target_event_features(
     return features.loc[0, list(EVENT_COLUMNS)].astype(float).to_numpy()
 
 
+def load_calendar(path: Path) -> pd.DataFrame:
+    """Load the scheduled-event calendar (``event_date``, ``announced_date``, ``event_class``)."""
+    calendar = pd.read_csv(path, parse_dates=["event_date", "announced_date"])
+    missing = {"event_date", "announced_date", "event_class"} - set(calendar.columns)
+    if missing:
+        raise ValueError(f"{path} is missing columns {sorted(missing)}")
+    if (calendar["announced_date"] > calendar["event_date"]).any():
+        raise ValueError("An event cannot be announced after it happens")
+    unknown = set(calendar["event_class"]) - {"showcase", "franchise"}
+    if unknown:
+        raise ValueError(f"Unknown event_class values: {sorted(unknown)}")
+    return calendar
+
+
+def calendar_features(
+    week_starts: pd.DatetimeIndex, calendar: pd.DataFrame | None, origin_pos: int, horizon: int
+) -> np.ndarray:
+    """Scheduled events in and just before the target week, as known at the origin.
+
+    An event counts only if its ``announced_date`` is on or before the last day
+    of the origin week. Events are matched to the Sunday-to-Saturday week that
+    contains them, so a Thursday showcase counts in its own week.
+    """
+    if calendar is None or calendar.empty:
+        return np.zeros(len(CALENDAR_COLUMNS))
+    origin_end = pd.Timestamp(week_starts[origin_pos]) + pd.Timedelta(days=6)
+    target_start = pd.Timestamp(week_starts[origin_pos]) + pd.Timedelta(weeks=horizon)
+    known = calendar[calendar["announced_date"] <= origin_end]
+
+    def in_week(start: pd.Timestamp, event_class: str) -> float:
+        rows = known[known["event_class"] == event_class]
+        inside = (rows["event_date"] >= start) & (rows["event_date"] <= start + pd.Timedelta(days=6))
+        return float(inside.any())
+
+    return np.array(
+        [
+            in_week(target_start, "showcase"),
+            in_week(target_start - pd.Timedelta(weeks=1), "showcase"),
+            in_week(target_start, "franchise"),
+        ]
+    )
+
+
 def design_matrix(
-    panel: pd.DataFrame, events: pd.DataFrame | None, horizon: int
+    panel: pd.DataFrame,
+    events: pd.DataFrame | None,
+    horizon: int,
+    calendar: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """One row per origin week: all features plus the target ``h`` weeks ahead."""
     base = feature_frame(panel)
@@ -247,6 +324,11 @@ def design_matrix(
     )
     for i, column in enumerate(EVENT_COLUMNS):
         base[f"target_{column}"] = event_rows[:, i]
+    calendar_rows = np.vstack(
+        [calendar_features(weeks, calendar, pos, horizon) for pos in range(len(weeks))]
+    )
+    for i, column in enumerate(CALENDAR_COLUMNS):
+        base[column] = calendar_rows[:, i]
     base["y_origin"] = panel["trends"].astype(float)
     base["y_target"] = panel["trends"].astype(float).shift(-horizon)
     base["target_week"] = pd.Series(weeks, index=panel.index).shift(-horizon)
@@ -272,10 +354,14 @@ def fit_ridge(X: np.ndarray, y: np.ndarray, alpha: float) -> tuple[np.ndarray, n
 
 
 def walk_forward(
-    design: pd.DataFrame, horizon: int, config: H1Config
+    design: pd.DataFrame,
+    horizon: int,
+    config: H1Config,
+    feature_sets: tuple[FeatureSet, ...] = FEATURE_SETS,
 ) -> pd.DataFrame:
     """Forecasts from every feature set at every eligible origin."""
-    usable = design.dropna(subset=list(FEATURE_SETS[-1].columns))
+    needed = sorted({column for fs in feature_sets for column in fs.columns})
+    usable = design.dropna(subset=needed)
     rows = []
     for origin in range(config.min_train + horizon, len(design) - horizon):
         target = design.iloc[origin]["y_target"]
@@ -295,7 +381,7 @@ def walk_forward(
             "n_train": len(train),
         }
         y_train = np.log1p(train["y_target"].to_numpy(dtype=float))
-        for feature_set in FEATURE_SETS:
+        for feature_set in feature_sets:
             cols = list(feature_set.columns)
             coef, _, intercept = fit_ridge(
                 train[cols].to_numpy(dtype=float), y_train, config.ridge_alpha
@@ -372,11 +458,16 @@ def count_episodes(flags: pd.Series) -> int:
     return int(np.sum(values & ~np.concatenate([[False], values[:-1]])))
 
 
-def compare(forecasts: pd.DataFrame, config: H1Config, seed_offset: int = 0) -> pd.DataFrame:
+def compare(
+    forecasts: pd.DataFrame,
+    config: H1Config,
+    seed_offset: int = 0,
+    comparisons: tuple[tuple[str, str], ...] = COMPARISONS,
+) -> pd.DataFrame:
     """Paired absolute-error comparisons for every horizon and pair."""
     rows = []
     for horizon, group in forecasts.groupby("horizon"):
-        for i, (challenger, incumbent) in enumerate(COMPARISONS):
+        for i, (challenger, incumbent) in enumerate(comparisons):
             for stratum, part in (("all", group), ("spike", group[group["spike"]]),
                                   ("quiet", group[~group["spike"]])):
                 if part.empty:
@@ -408,10 +499,12 @@ def compare(forecasts: pd.DataFrame, config: H1Config, seed_offset: int = 0) -> 
     return pd.DataFrame(rows)
 
 
-def model_metrics(forecasts: pd.DataFrame) -> pd.DataFrame:
+def model_metrics(
+    forecasts: pd.DataFrame, feature_sets: tuple[FeatureSet, ...] = FEATURE_SETS
+) -> pd.DataFrame:
     rows = []
     for horizon, group in forecasts.groupby("horizon"):
-        for model in ("naive",) + tuple(fs.name for fs in FEATURE_SETS):
+        for model in ("naive",) + tuple(fs.name for fs in feature_sets):
             err = group[model] - group["actual"]
             rows.append(
                 {
@@ -510,6 +603,48 @@ def run_h1(
         "feature_sets": {fs.name: list(fs.columns) for fs in FEATURE_SETS},
     }
     return H1Result(status, verdict, forecasts, model_metrics(forecasts), comparisons, summary)
+
+
+def run_calendar(
+    trends: pd.Series,
+    weekly: pd.DataFrame,
+    events: pd.DataFrame | None,
+    calendar: pd.DataFrame,
+    config: H1Config | None = None,
+) -> H1Result:
+    """Exploratory: does a scheduled-showcase calendar improve the search baseline?
+
+    Uses the H1 estimator, origins, horizons and statistics unchanged. It also
+    reruns the intent-versus-volume comparison on the calendar baseline.
+    """
+    config = config or H1Config()
+    panel = build_panel(trends, weekly)
+    frames = []
+    for horizon in config.horizons:
+        design = design_matrix(panel, events, horizon, calendar)
+        frames.append(walk_forward(design, horizon, config, CALENDAR_FEATURE_SETS))
+    forecasts = pd.concat(frames, ignore_index=True)
+    forecasts["spike"] = spike_flags(forecasts, trends, config).to_numpy()
+    first_week = pd.Timestamp(forecasts["target_week"].min())
+    last_week = pd.Timestamp(forecasts["target_week"].max()) + pd.Timedelta(days=6)
+    in_test = calendar[calendar["event_date"].between(first_week, last_week)]
+    summary = {
+        "analysis": "exploratory_after_h1_result",
+        "aligned_weeks": len(panel),
+        "origins_by_horizon": forecasts.groupby("horizon").size().astype(int).to_dict(),
+        "calendar_events": len(calendar),
+        "calendar_events_in_test_period": len(in_test),
+        "config": asdict(config),
+        "feature_sets": {fs.name: list(fs.columns) for fs in CALENDAR_FEATURE_SETS},
+    }
+    return H1Result(
+        "exploratory",
+        "n/a",
+        forecasts,
+        model_metrics(forecasts, CALENDAR_FEATURE_SETS),
+        compare(forecasts, config, comparisons=CALENDAR_COMPARISONS),
+        summary,
+    )
 
 
 def file_hash(path: Path) -> str:
@@ -656,6 +791,9 @@ def power_study(
 
 
 __all__ = [
+    "CALENDAR_COLUMNS",
+    "CALENDAR_COMPARISONS",
+    "CALENDAR_FEATURE_SETS",
     "COMPARISONS",
     "FEATURE_SETS",
     "H1Config",
@@ -666,11 +804,14 @@ __all__ = [
     "VOLUME_REGIMES",
     "TRENDS_KEYWORD",
     "build_panel",
+    "calendar_features",
     "compare",
     "design_matrix",
     "diebold_mariano",
+    "load_calendar",
     "load_trends",
     "power_study",
+    "run_calendar",
     "run_h1",
     "simulate_panel",
     "to_sunday_weeks",

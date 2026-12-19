@@ -6,10 +6,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from pathlib import Path
+
 from src.forecasting.incremental import (
     IDEALISED,
     H1Config,
     build_panel,
+    calendar_features,
     compare,
     design_matrix,
     diebold_mariano,
@@ -148,3 +151,48 @@ def test_intent_features_help_when_intent_truly_leads_search() -> None:
     ].iloc[0]
     assert primary["relative_mae"] < 0.95
     assert primary["diff_ci_high"] < 0
+
+
+def _calendar(rows):
+    frame = pd.DataFrame(rows, columns=["event_date", "announced_date", "event_class"])
+    frame["event_date"] = pd.to_datetime(frame["event_date"])
+    frame["announced_date"] = pd.to_datetime(frame["announced_date"])
+    return frame
+
+
+def test_calendar_counts_a_midweek_showcase_in_its_own_week() -> None:
+    weeks = pd.DatetimeIndex(pd.date_range("2026-11-01", periods=8, freq="7D"))  # Sundays
+    calendar = _calendar([("2026-12-10", "2026-08-11", "showcase")])  # Thursday
+    # Origin week 2026-11-29..12-05, target week 2026-12-06..12-12 at h=1.
+    features = calendar_features(weeks, calendar, origin_pos=4, horizon=1)
+    assert features.tolist() == [1.0, 0.0, 0.0]
+    after = calendar_features(weeks, calendar, origin_pos=4, horizon=2)
+    assert after.tolist() == [0.0, 1.0, 0.0]
+
+
+def test_calendar_hides_events_not_yet_announced_at_the_origin() -> None:
+    weeks = pd.DatetimeIndex(pd.date_range("2026-11-01", periods=8, freq="7D"))
+    calendar = _calendar([("2026-12-10", "2026-12-02", "showcase")])
+    # Origin week ends Saturday 2026-11-28: the announcement on 12-02 is in the future.
+    assert calendar_features(weeks, calendar, origin_pos=3, horizon=2).tolist() == [0, 0, 0]
+    # Origin week ends 2026-12-05: now it is known.
+    assert calendar_features(weeks, calendar, origin_pos=4, horizon=1)[0] == 1.0
+
+
+def test_calendar_rejects_announcements_after_the_event(tmp_path) -> None:
+    from src.forecasting.incremental import load_calendar
+
+    path = tmp_path / "calendar.csv"
+    path.write_text("event_date,announced_date,event_class\n2026-12-10,2026-12-11,showcase\n")
+    with pytest.raises(ValueError):
+        load_calendar(path)
+
+
+def test_committed_calendar_gives_every_event_enough_lead_for_all_horizons() -> None:
+    from src.forecasting.incremental import load_calendar
+
+    calendar = load_calendar(Path("data/reference/showcase_calendar.csv"))
+    lead = (calendar["event_date"] - calendar["announced_date"]).dt.days
+    # Horizon 4 plus the six days of the origin week.
+    assert (lead >= 34).all()
+    assert calendar["source"].str.startswith("https://").all()
