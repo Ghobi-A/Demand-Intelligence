@@ -81,4 +81,39 @@ the late training windows than from a stable effect.
 
 ## Results
 
-See [reports/h1_trends/event_calendar/report.md](../reports/h1_trends/event_calendar/report.md).
+Full tables: [reports/h1_trends/event_calendar/report.md](../reports/h1_trends/event_calendar/report.md).
+18 calendar events fall inside the forecast period (January 2023 to December 2026).
+
+**1. The calendar did not improve the search baseline.** At one week, relative
+MAE was 1.018 (mean difference +0.02 index points, 95% interval −0.02 to
++0.08, one-sided DM p = 0.80). Horizons 2–4 were also within ±3% with
+intervals spanning zero.
+
+**2. H1's answer is unchanged.** On the calendar baseline, adding intent to
+comment volume gave a one-week relative MAE of 1.016 (interval −0.02 to +0.08).
+
+**Where the calendar did and did not help (descriptive, post hoc).** In the
+18 showcase weeks, one-week MAE fell from 3.45 to 3.27 index points. Showcase
+weeks did lift KH4 search slightly even without a KH4 appearance: for example,
+Tokyo Game Show 2025 reached 7 against a baseline forecast of 4.3
+and a calendar forecast of 4.9. In the other weeks,
+MAE rose from 1.13 to 1.18. The two effects roughly cancel. The two scheduled
+showcases where KH4 *did* appear were still missed by about 20 index points:
+D23 2026 (actual 24, calendar model 5.0) and The Game Awards 2026 (actual 25,
+calendar model 4.7). The June 2026 Nintendo Direct (actual 61) could not be in
+the calendar.
+
+## What this means
+
+* **KH4's reveals were not forecastable from the schedule.** The calendar says
+  *when* a showcase happens, not *whether* KH4 will be in it. Before 2026 KH4
+  skipped every showcase, so the model rightly learned only a small showcase
+  effect.
+* **The useful signal would be appearance confirmation,** such as a publisher
+  confirming a title for a show, or a lineup announcement like Square Enix's
+  Tokyo Game Show list. These are public a few days to weeks ahead. They should
+  be collected prospectively as their own dated feature. Adding them now from
+  memory would bring back hindsight.
+* For a first-party forecaster the equivalent is the internal marketing
+  calendar. The publisher knows its own reveal dates, which is exactly the
+  information this public test lacks.

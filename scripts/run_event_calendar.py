@@ -100,7 +100,7 @@ def write_report(result, summary: dict, calendar: pd.DataFrame, path: Path) -> N
         "| --- | --- | --- | ---: | ---: | ---: |",
     ]
     for _, event in calendar.sort_values("event_date").iterrows():
-        week_start = event["event_date"] - pd.Timedelta(days=(event["event_date"].dayofweek + 1) % 7)
+        week_start = event["event_date"] - pd.Timedelta(days=int((event["event_date"].dayofweek + 1) % 7))
         match = primary[pd.to_datetime(primary["target_week"]) == week_start]
         if match.empty:
             continue

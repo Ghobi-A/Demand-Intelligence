@@ -1,0 +1,85 @@
+{
+  "analysis": "exploratory_after_h1_result",
+  "aligned_weeks": 261,
+  "origins_by_horizon": {
+    "1": 206,
+    "2": 204,
+    "3": 202,
+    "4": 200
+  },
+  "calendar_events": 24,
+  "calendar_events_in_test_period": 18,
+  "config": {
+    "horizons": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "primary_horizon": 1,
+    "min_train": 52,
+    "ridge_alpha": 1.0,
+    "block_length": 4,
+    "n_bootstrap": 2000,
+    "alpha_level": 0.05,
+    "seed": 20261218,
+    "min_origins": 52,
+    "min_test_spikes": 3,
+    "spike_multiple": 2.0,
+    "spike_baseline_weeks": 8
+  },
+  "feature_sets": {
+    "search": [
+      "ylog_l0",
+      "ylog_l1",
+      "ylog_l2",
+      "target_event_active",
+      "target_event_decay"
+    ],
+    "search_calendar": [
+      "ylog_l0",
+      "ylog_l1",
+      "ylog_l2",
+      "target_event_active",
+      "target_event_decay",
+      "showcase_in_target_week",
+      "showcase_in_prior_week",
+      "franchise_in_target_week"
+    ],
+    "attention_calendar": [
+      "ylog_l0",
+      "ylog_l1",
+      "ylog_l2",
+      "target_event_active",
+      "target_event_decay",
+      "showcase_in_target_week",
+      "showcase_in_prior_week",
+      "franchise_in_target_week",
+      "log_comments_l0",
+      "log_comments_l1"
+    ],
+    "intent_calendar": [
+      "ylog_l0",
+      "ylog_l1",
+      "ylog_l2",
+      "target_event_active",
+      "target_event_decay",
+      "showcase_in_target_week",
+      "showcase_in_prior_week",
+      "franchise_in_target_week",
+      "log_comments_l0",
+      "log_comments_l1",
+      "log_actionable_l0",
+      "log_actionable_l1",
+      "actionable_rate_l0",
+      "high_intent_rate_l0",
+      "frustrated_demand_rate_l0"
+    ]
+  },
+  "provenance": {
+    "calendar_sha256": "fd7b69eddd8ebeb9",
+    "trends_sha256": "dcc392c5aec863b2",
+    "weekly_sha256": "ca208b4b2cb4161d",
+    "git_commit": "8d5d68a"
+  }
+}

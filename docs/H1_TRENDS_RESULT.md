@@ -70,9 +70,11 @@ difference to power.
   interval included no gain (p = 0.16). Neither comment volume nor intent added
   to it.
 * **Reveal timing drives search spikes.** Community discussion reacts to that
-  timing and does not anticipate it. An event calendar with announcement dates
-  (D23 and The Game Awards are scheduled in advance) is the obvious next
-  feature to add to the search-history model.
+  timing and does not anticipate it. A follow-up added a calendar of every
+  scheduled showcase from 2022 to 2026, built without hindsight. It did not
+  improve the forecasts either (relative MAE 1.018), because the schedule says
+  when a show happens, not whether KH4 is in it.
+  [Exploratory calendar analysis](EVENT_CALENDAR_ANALYSIS.md)
 * **To test H1 properly, collect continuously.** Roughly 60 or more comments in
   a typical week, from a fixed set of sources, gathered prospectively rather
   than from trailer snapshots. Freeze this plan and rerun it after 52 more
