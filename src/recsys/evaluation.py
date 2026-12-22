@@ -41,20 +41,32 @@ class EvalSet:
     meta: pd.DataFrame | None
 
 
+def build_train_context(history: pd.DataFrame, cutoff: pd.Timestamp, seed: int,
+                        meta: pd.DataFrame | None = None,
+                        feature_fields=("genres", "specs", "developer", "publisher"),
+                        ) -> tuple[TrainContext, Encoded]:
+    """Encode interactions before ``cutoff`` into the matrices every model trains on.
+
+    Shared by offline evaluation and the batch scoring job, so both see the same features.
+    """
+    enc = Encoded.from_history(history)
+    X = interaction_matrix(history, enc)
+    X.data[:] = 1.0
+    conf = interaction_matrix(history, enc, log_hours(history["hours"]))
+    age = (cutoff - history["timestamp"]).dt.days.to_numpy(dtype=np.float32) + 1e-3
+    days = interaction_matrix(history, enc, age)
+    feats = build_item_features(meta, enc.item_index, feature_fields) if meta is not None else None
+    return TrainContext(X=X, confidence=conf, days_before_cutoff=days, item_features=feats,
+                        seed=seed), enc
+
+
 def build_eval_set(df: pd.DataFrame, cutoff, end, meta: pd.DataFrame | None,
                    max_users: int | None, seed: int,
                    feature_fields=("genres", "specs", "developer", "publisher")) -> EvalSet:
     split = temporal_split(df, cutoff, end)
     h = split.history
-    enc = Encoded.from_history(h)
-    X = interaction_matrix(h, enc)
-    X.data[:] = 1.0
-    conf = interaction_matrix(h, enc, log_hours(h["hours"]))
-    age = (split.cutoff - h["timestamp"]).dt.days.to_numpy(dtype=np.float32) + 1e-3
-    days = interaction_matrix(h, enc, age)
-    feats = build_item_features(meta, enc.item_index, feature_fields) if meta is not None else None
-    ctx = TrainContext(X=X, confidence=conf, days_before_cutoff=days, item_features=feats,
-                       seed=seed)
+    ctx, enc = build_train_context(h, split.cutoff, seed, meta, feature_fields)
+    X = ctx.X
 
     t = split.targets
     t_item = enc.items(t["item_id"])
@@ -92,20 +104,27 @@ def build_eval_set(df: pd.DataFrame, cutoff, end, meta: pd.DataFrame | None,
     return EvalSet(ctx, enc, split, users, relevant, n_hist, item_pop, head_mask, diag, meta)
 
 
-def recommend(model, es: EvalSet, users: np.ndarray, k: int = 20,
-              batch: int = 2000) -> tuple[np.ndarray, float]:
-    """Top-k over the full candidate catalogue with history masking. Returns (recs, sec/user)."""
+def rank_catalogue(model, ctx: TrainContext, users: np.ndarray, k: int = 20,
+                   batch: int = 2000) -> np.ndarray:
+    """Top-k item indices per user over the full catalogue, with their own history masked."""
     out = np.zeros((len(users), k), dtype=np.int64)
-    X = es.ctx.X
-    t0 = time.perf_counter()
+    X = ctx.X
     for s in range(0, len(users), batch):
         u = users[s: s + batch]
         rows = X[u]
-        sc = model_scores(model, es.ctx, u)
+        sc = model_scores(model, ctx, u)
         sc[rows.nonzero()] = -np.inf
         top = np.argpartition(-sc, k, axis=1)[:, :k]
         part = np.take_along_axis(sc, top, 1)
         out[s: s + batch] = np.take_along_axis(top, np.argsort(-part, 1, kind="stable"), 1)
+    return out
+
+
+def recommend(model, es: EvalSet, users: np.ndarray, k: int = 20,
+              batch: int = 2000) -> tuple[np.ndarray, float]:
+    """``rank_catalogue`` for an evaluation set. Returns (recs, seconds per user)."""
+    t0 = time.perf_counter()
+    out = rank_catalogue(model, es.ctx, users, k, batch)
     return out, (time.perf_counter() - t0) / max(len(users), 1)
 
 

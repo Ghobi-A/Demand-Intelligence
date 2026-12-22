@@ -1,0 +1,22 @@
+# Nightly scoring job. Run:  python -m src.recsys.batch_score --config configs/recsys/service.yaml
+# Model settings are the ones selected on validation for the Q4 2017 window
+# (reports/recsys/study/windows/2017-10-01/selection.json). Nothing is tuned here.
+seed: 42
+as_of: null               # null = score from the day after the latest interaction
+top_k: 20
+min_history: 2            # players with fewer reviews get the recent-popularity list
+data:
+  reviews: data/private/recsys/raw/steam_reviews.json.gz
+  games: data/private/recsys/raw/steam_games.json.gz
+  processed_dir: data/private/recsys/processed
+model:
+  als: {factors: 128, reg: 1000, alpha: 20.0, iterations: 15, cg_steps: 3,
+        min_user_interactions: 2, confidence: decay_hours, half_life_days: 180.0}
+  recency_popularity: {half_life_days: 60}
+  item_knn: {k: 400, shrink: 100}
+  blend_weights: [0.4, 0.3, 0.3]     # ALS, recent popularity, item similarity
+checks:
+  min_players: 1000
+  min_coverage: 0.02      # stop if fewer than 2% of games are ever recommended
+output:
+  database: data/private/recsys/service/recommendations.sqlite

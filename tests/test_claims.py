@@ -194,6 +194,10 @@ def rolling_values():
     adaptive_coverage = [float(r["coverage@20"]) for r in data if r["model"] == "adaptive_blend"]
     diverse_coverage = [float(r["coverage@20"]) for r in data if r["model"] == "adaptive_diverse"]
     als_primary, recency_primary = als_vs_recency[primary]
+    recency_gains = [
+        float(only(data, model="adaptive_blend", window=date)["ndcg@10"]) / als_vs_recency[date][1] - 1
+        for date in dates
+    ]
     return {
         "roll.quarters": str(len(dates)),
         "roll.dates": f"{quarter(first)} – {quarter(primary)}",
@@ -201,6 +205,7 @@ def rolling_values():
                               f"{(1 - selection['fixed_blend_50_50']['params']['weight']) * 100:.0f}",
         "roll.fixed_gain": signed_range([float(r["rel_diff"]) for r in by_reference["fixed"]]),
         "roll.baseline_gain": signed_range([float(r["rel_diff"]) for r in by_reference["baseline"]]),
+        "roll.recency_gain": signed_range(recency_gains),
         "roll.learned_wins": str(sum(float(r["rel_diff"]) > 0 for r in by_reference["learned"])),
         "roll.learned_loss": f"{abs(float(only(by_reference['learned'], window=primary)['rel_diff'])):.1%}",
         "roll.decay_gain": f"{best_confidence['decay'] / best_confidence['hours'] - 1:.0%}",
@@ -299,7 +304,8 @@ def test_readme_prose_displays_reconciled_values(recomputed):
         f"{values['rec.cold_ratio']} random on {values['rec.ndcg_cutoff']}",
         f"{words[values['roll.quarters']]} rolling quarters, {values['roll.dates']}",
         f"fixed {values['roll.fixed_weights']} blend in all {words[values['roll.quarters']]}",
-        f"by {values['roll.baseline_gain']}",
+        f"recency-weighted popularity by {values['roll.recency_gain']}",
+        f"it won by {values['roll.baseline_gain']}",
         f"in {words[values['roll.learned_wins']]} quarters but lost by {values['roll.learned_loss']}",
         f"confidence by about {values['roll.decay_gain']} on primary-quarter validation",
         f"recency popularity by {values['roll.als_gain']} on that quarter",
@@ -313,8 +319,10 @@ def test_readme_prose_displays_reconciled_values(recomputed):
     ]
     for snippet in assert_readme:
         assert snippet in README, snippet
-    for snippet in (values["roll.fixed_gain"], values["roll.baseline_gain"]):
-        assert README.count(snippet) == 2, snippet
+    assert README.count(values["roll.fixed_gain"]) == 2
+    # The validation-selected comparison changes reference between quarters, so it is stated
+    # once, next to its caveat, and never used as a headline.
+    assert README.count(values["roll.baseline_gain"]) == 1
 
     for name, model in (("Word-and-character SVM", "char_word_svm"), ("Regex rules", "rules")):
         assert (f"| {name} | {values[f'nlp.{model}.original']} | "

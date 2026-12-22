@@ -253,7 +253,11 @@ Paired 95% intervals (NDCG@10):
   **worse in the primary window (−1.7%, interval −0.0019 to −0.0005)**. The per-bucket weighting is therefore
   not a reliable improvement over a single learned weight set; most of the gain over Pass 3 comes from learning weights
   on validation and from adding item-kNN as a third component.
+* **Adaptive vs recency-weighted popularity:** +17% to +50%, computed from `rolling_test_results.csv`. This
+  uses the same reference in every window.
 * **Adaptive vs validation-selected single baseline:** +27% to +55% in every window, all intervals exclude zero.
+  The reference changes between windows. In Q3 2017 validation picked item-kNN, which recency popularity then
+  beat on test, so the +55% there overstates the gain (it is +17% against recency popularity).
 * Learned blend vs fixed 50/50: positive in all windows.
 
 ### 12.2 Temporal confidence and the playtime-leakage question

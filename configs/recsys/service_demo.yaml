@@ -1,0 +1,21 @@
+# The nightly job on the small synthetic fixture. It shows the service works; the
+# recommendations themselves mean nothing.
+seed: 42
+as_of: null
+top_k: 20
+min_history: 2
+data:
+  reviews: tests/fixtures/recsys/reviews.json.gz
+  games: tests/fixtures/recsys/games.json.gz
+  processed_dir: /tmp/recsys-service/processed
+model:
+  als: {factors: 8, reg: 1.0, alpha: 5.0, iterations: 5, cg_steps: 3,
+        min_user_interactions: 2, confidence: decay_hours, half_life_days: 180.0}
+  recency_popularity: {half_life_days: 60}
+  item_knn: {k: 20, shrink: 10}
+  blend_weights: [0.4, 0.3, 0.3]
+checks:
+  min_players: 10
+  min_coverage: 0.02
+output:
+  database: /tmp/recsys-service/recommendations.sqlite
