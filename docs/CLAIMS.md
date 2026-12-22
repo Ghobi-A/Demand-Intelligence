@@ -94,6 +94,7 @@ Reconciled means the README value was recomputed or checked against committed ag
 | `roll.coverage_before` | Coverage without the popularity penalty | 21–61% | `reports/recsys/study/rolling_test_results.csv` | Reconciled |
 | `roll.coverage_after` | Coverage with the chosen penalty | 35–82% | `reports/recsys/study/rolling_test_results.csv` | Reconciled |
 | `roll.fixed_gain` | Adaptive vs fixed blend relative gain across all quarters | +7% to +24% | `reports/recsys/study/rolling_paired.csv` | Reconciled |
+| `roll.recency_gain` | Adaptive vs recency-weighted popularity relative gain across all quarters | +17% to +50% | `reports/recsys/study/rolling_test_results.csv` | Reconciled |
 | `roll.baseline_gain` | Adaptive vs validation-selected single baseline across all quarters | +27% to +55% | `reports/recsys/study/rolling_paired.csv` | Reconciled |
 | `roll.learned_wins` | Quarters where per-bucket adaptive beat globally learned weights | 4 | `reports/recsys/study/rolling_paired.csv` | Reconciled |
 | `roll.learned_loss` | Relative loss on primary quarter to globally learned weights | 1.7% | `reports/recsys/study/rolling_paired.csv` | Reconciled |

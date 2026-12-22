@@ -177,3 +177,22 @@ jobs:
 
       - name: Run PyMC smoke tests
         run: pytest -v -m pymc_smoke
+
+  # Builds the recommender image, runs the nightly job on synthetic data and calls the API.
+  recommender-service:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t steam-recommender .
+      - name: Run the scoring job
+        run: >
+          docker run --rm -v recs:/data steam-recommender
+          python -m src.recsys.batch_score --config configs/recsys/service_docker_demo.yaml
+      - name: Start the API and check its answers
+        run: |
+          docker run -d --name api -p 8000:8000 -v recs:/data steam-recommender
+          curl --fail --silent --retry 10 --retry-delay 1 --retry-all-errors localhost:8000/health
+          curl --fail --silent "localhost:8000/recommendations/new-player?k=5" \
+            | python3 -c "import json, sys; r = json.load(sys.stdin); assert r['source'] == 'popular' and len(r['items']) == 5, r"
