@@ -406,3 +406,8 @@ def test_output_safety_checker_flags_user_level_data(tmp_path):
     problems = " ".join(chk.check(tmp_path))
     assert "user field" in problems and "pseudonym" in problems and "Steam64" in problems
     assert chk.check(Path("reports/recsys")) == []
+
+
+def test_mrr_ignores_items_beyond_largest_cutoff():
+    scores = M.per_user_metrics(np.array([[2, 3, 4]]), [np.array([4])], ks=(1, 2))
+    assert scores["mrr"].tolist() == [0.0]

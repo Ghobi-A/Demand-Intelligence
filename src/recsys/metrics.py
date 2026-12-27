@@ -21,6 +21,12 @@ def hit_matrix(recs: np.ndarray, relevant: list[np.ndarray]) -> np.ndarray:
 def per_user_metrics(recs: np.ndarray, relevant: list[np.ndarray],
                      ks=(5, 10, 20)) -> dict[str, np.ndarray]:
     """NDCG, Recall, Precision, HitRate at each K, plus MRR (truncated at max K)."""
+    ks = tuple(ks)
+    if not ks or min(ks) < 1:
+        raise ValueError("provide at least one positive ranking cutoff")
+    if recs.ndim != 2 or len(relevant) != len(recs):
+        raise ValueError("provide one relevance array per recommendation row")
+    recs = recs[:, :max(ks)]
     hits = hit_matrix(recs, relevant)
     n_rel = np.array([len(r) for r in relevant], dtype=float)
     if np.any(n_rel == 0):
