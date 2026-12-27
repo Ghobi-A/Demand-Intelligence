@@ -1,0 +1,53 @@
+# Community signals: Kingdom Hearts IV discussion
+
+This study asks what community comments reveal that sentiment and search volume miss. It shares no data with the recommender.
+
+**In the NLP evaluation, model rankings are unstable at this sample size.** On a development sample of 200 labelled Kingdom Hearts IV comments, the word-and-character SVM had higher average precision than regex rules for ranking actionable comments on the original discussion-group splits. Regrouping a single near-duplicate pair of discussions (23 → 22 splitting units) before splitting flipped that ordering. [Original evaluation](../reports/ml/evaluation_report.md) · [Linked-group evaluation](../reports/ml/leakage_sensitivity/report.md)
+
+| Stage 1 average precision | Original discussion groups | Near-duplicate-linked groups |
+| --- | ---: | ---: |
+| Word-and-character SVM | 0.653 | 0.598 |
+| Regex rules | 0.616 | 0.634 |
+
+On the linked splits, the paired SVM-minus-rules 95% interval was −0.157 to +0.088. With 200 labels, evaluation design choices move results as much as model choice does. Linking changed both the separation of repeated wording and the composition of the folds, so the change cannot be attributed entirely to leakage. The interval spans zero, leaving neither model with an established advantage. [Paired differences](../reports/ml/leakage_sensitivity/paired_differences.csv) · [Research review](RESEARCH_REVIEW.md)
+
+**Research question.** Does the meaning of community discussion add predictive value beyond search interest, social attention and known events? Could those signals also improve first-party forecasts or help rank titles with little interaction history? This independent project has evaluated how to identify actionable discussion. The incremental forecasting and recommendation hypotheses remain untested.
+
+## 1. Sentiment versus behavioural intent
+
+Sentiment measures tone. Behavioural intent captures signals such as expressed purchase intent, interest from a newcomer, or frustration with a barrier. In the annotated sample, 98 of 134 VADER-positive comments (73%) were general discussion, while 17 of 41 VADER-negative comments (41%) carried an actionable signal under the taxonomy. This distinction matters when deciding what to review with a limited budget. [Aggregate sentiment and intent counts](../reports/data_quality/labelled_data_report.json) · [Annotation guide](ANNOTATION_GUIDE.md)
+
+The development sample contains 200 comments across 23 discussions, with one annotator and 197 of 200 rows from YouTube. Sampling was stratified on rule predictions, and two intent classes have no labels. The results describe this selected sample. The underlying records are private. [Dataset audit](../reports/data_quality/dataset_audit.md) · [Data card](DATA_CARD.md)
+
+## 2. Evaluation robustness and correlated observations
+
+Holding out videos and threads accounts for dependence within a discussion. Near-duplicate wording can also appear across discussions. The linked evaluation found one such pair and combined its two discussions, reducing 23 discussion groups to 22 splitting units before assigning folds. The two protocols show why a model comparison depends on the unit of evaluation as well as the metric. The existing cross-validation remains development evidence. [Linked-group summary](../reports/ml/leakage_sensitivity/summary.json) · [Research review](RESEARCH_REVIEW.md)
+
+The same issue matters for recommenders. Repeated interactions with a title and related observations within a player session can make randomly split records look more independent than they are. A cold-start evaluation needs later prediction windows, a cohort of new or sparse titles defined at each cutoff, and features built from information available then. Future interactions, popularity totals and later community posts must stay outside earlier feature snapshots. Earlier interactions can remain available when the production task legitimately has that history. [Applied case study](APPLIED_DECISION_SCIENCE.md)
+
+## 3. Incremental information beyond attention
+
+Schaer, Kourentzes and Fildes (2022) studied forecasting competitors’ new video-game sales using pre-release Google Trends search traffic, the forecaster’s historical sales data and product characteristics. They report higher predictive accuracy when adding search traffic to their historical sales and product features. That finding establishes a reason to include search interest in the baseline for the proposed experiment. [“Predictive competitive intelligence with prerelease online search traffic,” *Production and Operations Management*, 31(10), 3823–3839](https://doi.org/10.1111/poms.13790) · [Original article record and abstract](https://eprints.lancs.ac.uk/id/eprint/178567/)
+
+**H1 · Untested.** Lagged community behavioural-intent features improve forecasts of future search interest beyond historical search interest, known events and conventional social-attention features such as views and comment volume.
+
+Compare both feature sets on the same future target, forecast origins and horizons. Use the same modelling and tuning protocol and hold out later periods. The current demo forecasts discussion-derived quantities. It has no search-interest target and provides no estimate of H1. [Proposed design](APPLIED_DECISION_SCIENCE.md#h1-future-search-interest) · [Forecast validation](FORECASTING.md#validation-design)
+
+## 4. First-party forecasting and recommendation cold start
+
+Publishers increasingly run first-party customer data platforms that combine game, player and marketing data, and some already use Google Trends as an external aggregate input for marketing analytics. The hypotheses below ask whether community intent adds anything beyond that kind of baseline. This project provides no evidence that it does.
+
+- **H2 · Untested.** Community-intent features improve first-party wishlist or preorder forecasts beyond existing internal and external predictors. The comparison requires permissioned, time-stamped outcome and predictor data unavailable to this project.
+- **H3 · Untested.** Aggregate item-level community features improve recommendation ranking for new or sparsely observed titles beyond suitable first-party baselines. The comparison requires permissioned catalogue, exposure and interaction data unavailable to this project.
+
+The [applied case study](APPLIED_DECISION_SCIENCE.md) describes the baseline, feature cutoff and evaluation for each hypothesis. This is independent research with no affiliation with Square Enix or Disney. Its industry context comes from public sources.
+
+## 5. June Direct versus D23 2026: a two-event comparison
+
+This is a descriptive comparison of YouTube comments on five selected trailer videos, two from the June 2026 Nintendo Direct and three from D23 2026. Each window is anchored at its own video's verified publication time. In matched 2-hour, 24-hour, 7-day and 28-day windows, every D23 video was more positive and less often actionable under the regex rules than every June video. Over the first 7 days, actionable rates were 2.9–4.6% across the D23 videos and 7.2–7.7% across the June videos. Mean VADER compound was 0.18–0.25 for D23 and 0.11–0.14 for June. Dropping any single video does not change the direction. Comment-level confidence intervals are reported but understate the uncertainty, because comments cluster within five videos. Most of the actionable gap is June's higher share of `frustrated_demand`. That label comes from a regex rule whose precision on these comments has not been validated. June drew more comments per video, while D23's pooled total is closer because it has an extra video. Comment persistence did not differ consistently between events. In Google Trends, June peaked higher (100 against 62) and D23 held a longer tail, with similar total excess search over 28 days.
+
+These are differences between two events across five chosen videos. They do not generalise to overall KH4 demand. The comparison is limited by different channels, staggered D23 uploads, top-level comments only, rule-derived labels, and survivorship. About 2.6% of June's early snapshot comments were missing at re-fetch, and D23's deletion rate is unknown. The forecasting gate is blocked for substantive use: the weekly table is not volume-representative, the primary target needs an authorised labelled corpus, and coverage since April is five YouTube videos with a six-week gap. No forecast was fitted. [Event-study memo](EVENT_STUDY_MEMO.md) · [Matched-window chart](../reports/event_study/matched_windows.png) · [Tables](../reports/event_study/)
+
+**December TGA preliminary results.** The first authorised capture yielded 759 top-level comments. The matched 20-minute analysis and its limits are in the [TGA preliminary report](TGA_2026_PRELIMINARY.md).
+
+A fuller version of this study is in [KH4 Demand Intel](https://github.com/Ghobi-A/kh4-demand-intel).

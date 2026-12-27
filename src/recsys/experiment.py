@@ -33,6 +33,8 @@ from .evaluation import (
 from .models import Blend, ContentBased, ImplicitALS, ItemKNN, Popularity, RecencyPopularity
 
 DEFAULT_SALT = "kh4-recsys-v1"
+BASELINES = ("popularity", "recency_popularity", "item_knn", "content")
+PAIRED_METRICS = ("ndcg@10", "recall@20", "hit@10", "mrr")
 
 
 def load_config(path: str | Path) -> dict:
@@ -119,83 +121,106 @@ def tune(cfg: dict, df, meta) -> tuple[dict, pd.DataFrame]:
     return {"best": best, "diag": es.diag}, pd.DataFrame(rows)
 
 
-def final(cfg: dict, df, meta, best: dict) -> dict:
-    ev, seed, a = cfg["evaluation"], cfg["seed"], cfg["search"]["als"]
-    ks = tuple(ev["ks"])
-    es = build_eval_set(df, cfg["splits"]["test_cutoff"], cfg["splits"]["test_end"], meta,
-                        ev["test_users"], seed, tuple(cfg["content_fields"]))
-    p = {k: v["params"] for k, v in best.items()}
-    models = {
+def _build_final_models(p: dict, als_cfg: dict) -> dict:
+    """Unfitted single models, using the parameters selected on validation."""
+    return {
         "popularity": Popularity(),
         "recency_popularity": RecencyPopularity(**p["recency_popularity"]),
         "item_knn": ItemKNN(**p["item_knn"]),
         "content": ContentBased(),
-        "als": ImplicitALS(**p["als"], iterations=a["iterations"],
-                           min_user_interactions=a["min_user_interactions"],
-                           cg_steps=a["cg_steps"]),
+        "als": ImplicitALS(**p["als"], iterations=als_cfg["iterations"],
+                           min_user_interactions=als_cfg["min_user_interactions"],
+                           cg_steps=als_cfg["cg_steps"]),
     }
-    results, per_user, recs, fit_s = {}, {}, {}, {}
-    for name, m in models.items():
-        r, f = _fit_eval(m, es, ks)
-        results[name], per_user[name], recs[name], fit_s[name] = r, r["per_user"], r["recs"], f
+
+
+def _evaluate_final_models(models: dict, p: dict, es, ks) -> tuple[dict, dict]:
+    """Fit and score each model, then the two ALS blends. Returns results and fit times."""
+    results, fit_s = {}, {}
+    for name, model in models.items():
+        results[name], fit_s[name] = _fit_eval(model, es, ks)
     for name, other in (("hybrid_als_content", models["content"]),
                         ("blend_als_recency", models["recency_popularity"])):
-        m = Blend(models["als"], other, p[name]["weight"], name)
-        r = evaluate(m, es, ks)
-        results[name], per_user[name], recs[name] = r, r["per_user"], r["recs"]
+        blend = Blend(models["als"], other, p[name]["weight"], name)
+        results[name] = evaluate(blend, es, ks)
         fit_s[name] = fit_s["als"]
+    return results, fit_s
 
-    baselines = ["popularity", "recency_popularity", "item_knn", "content"]
-    # Strongest baseline is chosen by *validation* score, never test.
-    strongest = max(baselines, key=lambda b: best[b]["score"])
-    table, paired = [], []
-    for name in results:
+
+def _results_table(results: dict, fit_s: dict, p: dict, es, ev: dict, seed: int) -> pd.DataFrame:
+    """One row per model: accuracy with bootstrap intervals, coverage, diversity and timing."""
+    table = []
+    for name, r in results.items():
         row = {"model": name, "params": json.dumps(p.get(name, {}))}
-        for metric, vals in per_user[name].items():
+        for metric, vals in r["per_user"].items():
             lo, hi = M.bootstrap_ci(vals, ev["bootstrap"], seed)
             row[metric], row[f"{metric}_ci_low"], row[f"{metric}_ci_high"] = float(vals.mean()), lo, hi
-        row.update(beyond_accuracy(recs[name], es))
+        row.update(beyond_accuracy(r["recs"], es))
         row["fit_seconds"] = fit_s[name]
-        row["inference_ms_per_user"] = 1000 * results[name]["sec_per_user"]
+        row["inference_ms_per_user"] = 1000 * r["sec_per_user"]
         table.append(row)
-        if name != strongest:
-            for metric in ("ndcg@10", "recall@20", "hit@10", "mrr"):
-                paired.append({"model": name, "reference": strongest, "metric": metric,
-                               **M.paired_bootstrap(per_user[name][metric],
-                                                    per_user[strongest][metric],
-                                                    ev["bootstrap"], seed)})
-    segments = []
-    for name in results:
-        for row in segment_metrics(recs[name], es):
-            segments.append({"model": name, **row})
+    return pd.DataFrame(table)
 
-    # Users with no history: only non-personalised models can serve them.
-    cold_users = _cold_user_eval(es, df, cfg, models)
+
+def _paired_table(results: dict, reference: str, ev: dict, seed: int) -> pd.DataFrame:
+    """User-level paired differences between every model and the reference model."""
+    ref = results[reference]["per_user"]
+    return pd.DataFrame([
+        {"model": name, "reference": reference, "metric": metric,
+         **M.paired_bootstrap(r["per_user"][metric], ref[metric], ev["bootstrap"], seed)}
+        for name, r in results.items() if name != reference
+        for metric in PAIRED_METRICS])
+
+
+def _cold_item_results(es, als, ev: dict, seed: int) -> dict:
+    """Cold-item ranking under both catalogue assumptions, with intervals against random."""
     cold_items = {}
     for strict in (True, False):
-        out = cold_item_eval(es, models["als"], seed, strict)
+        out = cold_item_eval(es, als, seed, strict)
         if out.get("models"):
             base = out["models"]["random"]["per_user"]
-            for mname, mm in out["models"].items():
-                pu = mm.pop("per_user")
-                if mname != "random":
-                    mm["vs_random_ndcg@10"] = M.paired_bootstrap(pu["ndcg@10"], base["ndcg@10"],
-                                                                 ev["bootstrap"], seed)
+            for name, scores in out["models"].items():
+                pu = scores.pop("per_user")
+                if name != "random":
+                    scores["vs_random_ndcg@10"] = M.paired_bootstrap(
+                        pu["ndcg@10"], base["ndcg@10"], ev["bootstrap"], seed)
                 for metric in ("ndcg@10", "recall@20"):
-                    mm[f"{metric}_ci"] = M.bootstrap_ci(pu[metric], ev["bootstrap"], seed)
-            out["models"]["random"].pop("per_user", None)
+                    scores[f"{metric}_ci"] = M.bootstrap_ci(pu[metric], ev["bootstrap"], seed)
         cold_items["strict" if strict else "announced_catalogue"] = out
+    return cold_items
+
+
+def final(cfg: dict, df, meta, best: dict) -> dict:
+    """Refit the selected models before the test cutoff and evaluate them once on test."""
+    ev, seed = cfg["evaluation"], cfg["seed"]
+    ks = tuple(ev["ks"])
+
+    def test_set(fields):
+        return build_eval_set(df, cfg["splits"]["test_cutoff"], cfg["splits"]["test_end"], meta,
+                              ev["test_users"], seed, tuple(fields))
+
+    es = test_set(cfg["content_fields"])
+    p = {k: v["params"] for k, v in best.items()}
+    models = _build_final_models(p, cfg["search"]["als"])
+    results, fit_s = _evaluate_final_models(models, p, es, ks)
+    # Strongest baseline is chosen by *validation* score, never test.
+    strongest = max(BASELINES, key=lambda b: best[b]["score"])
+    segments = [{"model": name, **row} for name, r in results.items()
+                for row in segment_metrics(r["recs"], es)]
 
     # Tags sensitivity: content model with user-generated tags (possible post-cutoff info).
-    es_tags = build_eval_set(df, cfg["splits"]["test_cutoff"], cfg["splits"]["test_end"], meta,
-                             ev["test_users"], seed, tuple(cfg["tags_sensitivity_fields"]))
-    r_tags, _ = _fit_eval(ContentBased(), es_tags, ks)
+    r_tags, _ = _fit_eval(ContentBased(), test_set(cfg["tags_sensitivity_fields"]), ks)
 
-    return {"es": es, "models": models, "table": pd.DataFrame(table),
-            "paired": pd.DataFrame(paired), "segments": pd.DataFrame(segments),
-            "strongest_baseline": strongest, "cold_users": cold_users,
-            "cold_items": cold_items, "content_with_tags": _mean(r_tags["per_user"]),
-            "recs": recs}
+    return {"es": es, "models": models,
+            "table": _results_table(results, fit_s, p, es, ev, seed),
+            "paired": _paired_table(results, strongest, ev, seed),
+            "segments": pd.DataFrame(segments),
+            "strongest_baseline": strongest,
+            # Users with no history: only non-personalised models can serve them.
+            "cold_users": _cold_user_eval(es, df, cfg, models),
+            "cold_items": _cold_item_results(es, models["als"], ev, seed),
+            "content_with_tags": _mean(r_tags["per_user"]),
+            "recs": {name: r["recs"] for name, r in results.items()}}
 
 
 def _cold_user_eval(es, df, cfg, models) -> dict:
