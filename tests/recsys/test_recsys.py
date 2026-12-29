@@ -411,3 +411,15 @@ def test_output_safety_checker_flags_user_level_data(tmp_path):
 def test_mrr_ignores_items_beyond_largest_cutoff():
     scores = M.per_user_metrics(np.array([[2, 3, 4]]), [np.array([4])], ks=(1, 2))
     assert scores["mrr"].tolist() == [0.0]
+
+
+def test_short_list_uses_all_relevant_items_for_ideal_ranking():
+    scores = M.per_user_metrics(np.array([[5]]), [np.array([5, 6])], ks=(1, 3))
+    assert scores["ndcg@1"][0] == 1
+    assert scores["ndcg@3"][0] == pytest.approx(1 / (1 + 1 / np.log2(3)))
+
+
+def test_empty_recommendations_score_zero():
+    scores = M.per_user_metrics(np.empty((1, 0), dtype=int), [np.array([5])], ks=(3,))
+    for values in scores.values():
+        assert values.tolist() == [0.0]

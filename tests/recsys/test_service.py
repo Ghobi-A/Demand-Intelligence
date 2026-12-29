@@ -79,6 +79,8 @@ def test_repeated_or_owned_games_are_rejected(cfg):
     users = np.array([0])
     owned, unseen = ctx.X[0].indices[0], np.setdiff1d(np.arange(ctx.X.shape[1]), ctx.X[0].indices)
     limits = {"min_players": 1, "min_coverage": 0}
+    with pytest.raises(QualityCheckError, match="nonempty"):
+        batch_score.check_recommendations(np.empty((1, 0), dtype=int), ctx, users, limits)
     with pytest.raises(QualityCheckError, match="twice"):
         batch_score.check_recommendations(np.array([[unseen[0], unseen[0]]]), ctx, users, limits)
     with pytest.raises(QualityCheckError, match="history"):

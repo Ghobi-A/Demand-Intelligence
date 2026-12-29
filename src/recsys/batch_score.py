@@ -45,6 +45,8 @@ def fit_blend(ctx, model_cfg: dict) -> tuple[WeightedBlend, RecencyPopularity]:
 
 def check_recommendations(recs: np.ndarray, ctx, users: np.ndarray, limits: dict) -> dict:
     """Reject output that is empty, repeats an item, shows owned games or is too narrow."""
+    if recs.ndim != 2 or recs.shape[0] != len(users) or not recs.size:
+        raise QualityCheckError("expected a nonempty recommendation list for each player")
     if len(recs) < limits["min_players"]:
         raise QualityCheckError(f"only {len(recs)} players scored")
     ordered = np.sort(recs, axis=1)

@@ -31,18 +31,22 @@ def per_user_metrics(recs: np.ndarray, relevant: list[np.ndarray],
     n_rel = np.array([len(r) for r in relevant], dtype=float)
     if np.any(n_rel == 0):
         raise ValueError("every evaluated user needs at least one relevant item")
-    discounts = 1.0 / np.log2(np.arange(2, recs.shape[1] + 2))
+    # Missing ranks earn zero credit but still count toward the ideal list.
+    ideal_width = min(max(ks), int(n_rel.max(initial=0)))
+    width = max(recs.shape[1], ideal_width)
+    discounts = 1.0 / np.log2(np.arange(2, width + 2))
     out: dict[str, np.ndarray] = {}
     for k in ks:
         h = hits[:, :k]
-        dcg = (h * discounts[:k]).sum(1)
+        dcg = (h * discounts[:h.shape[1]]).sum(1)
         ideal = np.array([discounts[: int(min(n, k))].sum() for n in n_rel])
         out[f"ndcg@{k}"] = dcg / ideal
         out[f"recall@{k}"] = h.sum(1) / n_rel
         out[f"precision@{k}"] = h.sum(1) / k
         out[f"hit@{k}"] = h.any(1).astype(float)
-    first = np.where(hits.any(1), hits.argmax(1) + 1, np.inf)
-    out["mrr"] = np.where(np.isfinite(first), 1.0 / first, 0.0)
+    out["mrr"] = np.zeros(len(recs))
+    if hits.shape[1]:
+        out["mrr"] = np.where(hits.any(1), 1.0 / (hits.argmax(1) + 1), 0.0)
     return out
 
 
