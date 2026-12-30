@@ -2,6 +2,8 @@
 
 All functions take ``recs`` (n_users x K int array of item indices, ranked) and ``relevant``
 (list of 1-D int arrays). Users with no relevant items must be removed before calling.
+Items must be unique within each row of ``recs`` and each ``relevant`` array: a repeated item
+would be counted as several hits and push Recall and NDCG above 1.
 """
 
 from __future__ import annotations
@@ -18,6 +20,15 @@ def hit_matrix(recs: np.ndarray, relevant: list[np.ndarray]) -> np.ndarray:
     return out
 
 
+def _require_unique_items(recs: np.ndarray, relevant: list[np.ndarray]) -> None:
+    """Reject repeated items, which would inflate or deflate every ranking metric."""
+    ordered = np.sort(recs, axis=1)
+    if (ordered[:, 1:] == ordered[:, :-1]).any():
+        raise ValueError("each recommendation list must contain unique items")
+    if any(len(np.unique(rel)) != len(rel) for rel in relevant):
+        raise ValueError("each relevance array must contain unique items")
+
+
 def per_user_metrics(recs: np.ndarray, relevant: list[np.ndarray],
                      ks=(5, 10, 20)) -> dict[str, np.ndarray]:
     """NDCG, Recall, Precision, HitRate at each K, plus MRR (truncated at max K)."""
@@ -31,6 +42,7 @@ def per_user_metrics(recs: np.ndarray, relevant: list[np.ndarray],
     n_rel = np.array([len(r) for r in relevant], dtype=float)
     if np.any(n_rel == 0):
         raise ValueError("every evaluated user needs at least one relevant item")
+    _require_unique_items(recs, relevant)
     # Missing ranks earn zero credit but still count toward the ideal list.
     ideal_width = min(max(ks), int(n_rel.max(initial=0)))
     width = max(recs.shape[1], ideal_width)

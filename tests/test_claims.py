@@ -1,4 +1,4 @@
-"""Reconcile README claims against committed reports at their displayed precision."""
+"""Reconcile README and community-study claims against committed reports at their displayed precision."""
 
 import csv
 import json
@@ -10,7 +10,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-README = (ROOT / "README.md").read_text(encoding="utf-8")
+# The community study was moved out of the README; its numbers are checked in the same way.
+README = "\n".join((ROOT / path).read_text(encoding="utf-8")
+                   for path in ("README.md", "docs/COMMUNITY_SIGNALS.md"))
 ML = "reports/ml/"
 EVENT = "reports/event_study/"
 REC = "reports/recsys/"

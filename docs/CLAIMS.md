@@ -1,6 +1,6 @@
 # Claim-to-evidence matrix
 
-Reconciled means the README value was recomputed or checked against committed aggregate evidence at its stated precision. Reproduced would require rerunning the empirical analysis from its source records. No recommender result was reproduced for this release. Untested describes hypotheses that the project has yet to evaluate. Repeated headline values are recorded once. Section numbers, model or metric names, bibliographic identifiers and dates used as event names are labels.
+Claims come from the README and [COMMUNITY_SIGNALS.md](COMMUNITY_SIGNALS.md). Reconciled means the stated value was recomputed or checked against committed aggregate evidence at its stated precision. Reproduced would require rerunning the empirical analysis from its source records. No recommender result was reproduced for this release. Untested describes hypotheses that the project has yet to evaluate. Repeated headline values are recorded once. Section numbers, model or metric names, bibliographic identifiers and dates used as event names are labels.
 
 | Claim ID | README claim | Value | Committed evidence | Status |
 | --- | --- | --- | --- | --- |

@@ -158,6 +158,16 @@ def test_ndcg_ideal_is_one_and_requires_relevant():
         M.per_user_metrics(np.array([[1]]), [np.array([], dtype=int)], ks=(1,))
 
 
+def test_metrics_reject_repeated_items():
+    # Counted twice, one correct item would give Recall@2 = 2.0 and NDCG@2 = 1.63.
+    with pytest.raises(ValueError, match="recommendation list"):
+        M.per_user_metrics(np.array([[7, 7]]), [np.array([7])], ks=(2,))
+    with pytest.raises(ValueError, match="relevance array"):
+        M.per_user_metrics(np.array([[7, 8]]), [np.array([7, 7])], ks=(2,))
+    m = M.per_user_metrics(np.array([[7, 8]]), [np.array([7])], ks=(2,))
+    assert m["recall@2"][0] == 1.0 and np.isclose(m["ndcg@2"][0], 1.0)
+
+
 def test_coverage_gini_and_paired_bootstrap():
     assert M.catalogue_coverage(np.array([[0, 1], [1, 2]]), 10) == 0.3
     assert M.gini(np.ones(5)) == 0 and M.gini(np.array([0, 0, 0, 10])) > 0.7
