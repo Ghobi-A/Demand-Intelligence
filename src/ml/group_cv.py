@@ -486,7 +486,7 @@ def write_group_cv_report(seed_table, per_class, slices, groups, metadata, path:
         "",
     ]
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text("\n".join(lines))
+    Path(path).write_text("\n".join(lines), encoding="utf-8")
 
 
 def main() -> None:

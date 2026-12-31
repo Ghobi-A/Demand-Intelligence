@@ -284,6 +284,16 @@ def test_dashboard_reads_fixture_reports_and_labels_models(tmp_path):
     assert all(k.startswith("Synthetic profile") for k in demo["synthetic_profiles"])
 
 
+def test_every_primary_metric_gives_a_ranked_comparison():
+    from src.recsys import dashboard
+
+    table = pd.read_csv("reports/recsys/test_results.csv")
+    for metric in dashboard.PRIMARY_METRICS:
+        comp = dashboard.comparison_frame(table, metric)
+        assert comp.columns.is_unique, metric
+        assert comp[metric].is_monotonic_decreasing, metric
+
+
 # ---------------------------------------------------------------- Pass 3.1
 def test_als_confidence_modes_use_expected_weights():
     ctx = _ctx()
@@ -433,3 +443,33 @@ def test_empty_recommendations_score_zero():
     scores = M.per_user_metrics(np.empty((1, 0), dtype=int), [np.array([5])], ks=(3,))
     for values in scores.values():
         assert values.tolist() == [0.0]
+
+
+def test_study_reports_each_comparison_once_whichever_baseline_is_strongest():
+    from src.recsys.study import FIXED_PAIRS, PAIRED_METRICS, _paired_rows
+
+    rng = np.random.default_rng(0)
+    names = sorted({name for pair in FIXED_PAIRS for name in pair} | {"recency_popularity"})
+    results = {name: {"per_user": {metric: rng.random(30) for metric in PAIRED_METRICS}}
+               for name in names}
+    cfg = {"evaluation": {"bootstrap": 10}, "seed": 0}
+    for strongest in ("item_knn", "recency_popularity"):
+        rows = pd.DataFrame(_paired_rows(results, strongest, cfg))
+        assert not rows.duplicated(["model", "reference", "metric"]).any(), strongest
+        for model, reference in FIXED_PAIRS:
+            pair = rows[(rows["model"] == model) & (rows["reference"] == reference)]
+            assert len(pair) == len(PAIRED_METRICS), (strongest, model, reference)
+
+
+def test_committed_study_counts_each_window_once():
+    study = Path("reports/recsys/study")
+    paired = pd.read_csv(study / "rolling_paired.csv")
+    assert not paired.duplicated(["window", "model", "reference", "metric"]).any()
+    ndcg = paired[paired["metric"] == "ndcg@10"].groupby(["model", "reference"])
+    summary = json.loads((study / "summary.json").read_text())["rolling_summary"]
+    assert set(summary) == {f"{model} vs {reference}" for model, reference in ndcg.groups}
+    for (model, reference), rows in ndcg:
+        entry = summary[f"{model} vs {reference}"]
+        assert entry["windows"] == rows["window"].nunique()
+        assert entry["mean_rel_diff"] == pytest.approx(rows["rel_diff"].mean())
+        assert entry["windows_ci_above_zero"] == (rows["ci_low"] > 0).sum()

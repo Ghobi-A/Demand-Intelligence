@@ -985,11 +985,11 @@
       "windows_ci_below_zero": 0
     },
     "als vs item_knn": {
-      "windows": 7,
-      "mean_rel_diff": 0.14615105138831522,
+      "windows": 5,
+      "mean_rel_diff": 0.18806703572409078,
       "min_rel_diff": 0.0398953532240798,
       "max_rel_diff": 0.6752977239362618,
-      "windows_ci_above_zero": 5,
+      "windows_ci_above_zero": 4,
       "windows_ci_below_zero": 0
     },
     "als vs recency_popularity": {

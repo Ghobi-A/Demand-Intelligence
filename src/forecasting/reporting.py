@@ -265,5 +265,5 @@ def write_forecast_report(
     lines.append("")
 
     path = Path(report_dir) / "forecast_report.md"
-    path.write_text("\n".join(lines))
+    path.write_text("\n".join(lines), encoding="utf-8")
     return path

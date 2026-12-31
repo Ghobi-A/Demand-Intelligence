@@ -534,7 +534,7 @@ def write_report(points, draws, pairs, per_class, errors, confusion, meta, path:
         "",
     ]
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text("\n".join(lines))
+    Path(path).write_text("\n".join(lines), encoding="utf-8")
 
 
 def run_comparison(

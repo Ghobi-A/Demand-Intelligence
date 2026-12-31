@@ -434,7 +434,7 @@ def write_coverage_report(audit: CoverageAudit, output_dir: Path, prefix: str = 
             )
         lines.append("")
 
-    md_path.write_text("\n".join(lines))
+    md_path.write_text("\n".join(lines), encoding="utf-8")
     return json_path, md_path
 
 

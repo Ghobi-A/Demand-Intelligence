@@ -299,7 +299,7 @@ def write_validation_report(report: dict, output_dir: Path = DEFAULT_REPORT_DIR)
         "Results derived from this dataset are preliminary.",
         "",
     ]
-    (output_dir / "labelled_data_report.md").write_text("\n".join(lines))
+    (output_dir / "labelled_data_report.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 def main() -> None:
