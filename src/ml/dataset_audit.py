@@ -278,7 +278,7 @@ def write_audit_report(audit: dict, output_dir: Path = DEFAULT_OUTPUT_DIR) -> No
         *_table(groups[["parent_id", "source", "rows", "classes", "actionable_share"]]),
         "",
     ]
-    (output_dir / "dataset_audit.md").write_text("\n".join(lines))
+    (output_dir / "dataset_audit.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 def main() -> None:

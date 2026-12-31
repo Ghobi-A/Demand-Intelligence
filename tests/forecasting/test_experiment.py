@@ -178,7 +178,7 @@ def test_experiment_writes_every_artefact_and_stamps_demo_runs(tmp_path) -> None
     ]:
         assert (report_dir / name).exists(), name
 
-    report = (report_dir / "forecast_report.md").read_text()
+    report = (report_dir / "forecast_report.md").read_text(encoding="utf-8")
     assert "not a substantive result" in report
     assert "not expected purchases" in report
     assert "Limitations" in report
@@ -266,7 +266,7 @@ def test_bayesian_model_is_scored_on_matched_origins(tmp_path, monkeypatch) -> N
     assert matched["origins"].nunique() == 1
     assert (tmp_path / "reports" / "model_comparison_matched_origins.csv").exists()
 
-    report = (tmp_path / "reports" / "forecast_report.md").read_text()
+    report = (tmp_path / "reports" / "forecast_report.md").read_text(encoding="utf-8")
     assert "Matched-origin comparison" in report
     assert np.isfinite(matched["wape"]).all()
 

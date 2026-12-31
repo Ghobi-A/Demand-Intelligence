@@ -300,7 +300,7 @@ def _show_markdown_report(path: Path, missing_hint: str) -> bool:
     if not path.exists():
         st.info(missing_hint)
         return False
-    st.markdown(path.read_text())
+    st.markdown(path.read_text(encoding="utf-8"))
     return True
 
 

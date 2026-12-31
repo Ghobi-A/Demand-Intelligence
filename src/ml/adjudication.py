@@ -270,7 +270,7 @@ def write_agreement_markdown(report: dict, path: Path) -> None:
     lines += ["", "Most frequent disagreements:", ""]
     lines += [f"- {pair}: {count}" for pair, count in report["most_common_disagreements"].items()]
     lines.append("")
-    path.write_text("\n".join(lines))
+    path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def main() -> None:

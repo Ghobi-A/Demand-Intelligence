@@ -225,7 +225,7 @@ def test_reporting_from_summary(tmp_path):
     )
     path = tmp_path / "model_comparison.md"
     write_model_comparison_report(summary, {"seeds": [42], "run_id": "test"}, path)
-    content = path.read_text()
+    content = path.read_text(encoding="utf-8")
     assert "Preliminary development benchmark" in content
     assert "0.600 ± 0.050" in content
 

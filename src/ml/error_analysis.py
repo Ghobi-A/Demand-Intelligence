@@ -158,7 +158,7 @@ def write_error_analysis_report(
     lines += [f"- [ ] {category}" for category in QUALITATIVE_TEMPLATE_CATEGORIES]
     lines.append("")
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text("\n".join(lines))
+    output_path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def write_rule_model_report(summary: dict, disagreements: pd.DataFrame, output_dir: Path) -> None:
@@ -194,7 +194,7 @@ def write_rule_model_report(summary: dict, disagreements: pd.DataFrame, output_d
         "These rows are the highest-value candidates for the re-audit queue.",
         "",
     ]
-    (output_dir / "rule_model_comparison.md").write_text("\n".join(lines))
+    (output_dir / "rule_model_comparison.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 def run_error_analysis(

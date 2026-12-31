@@ -80,7 +80,7 @@ def write_model_comparison_report(summary: pd.DataFrame, metadata: dict, path: P
         "",
     ]
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines))
+    path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def load_summary(output_dir: Path) -> pd.DataFrame | None:

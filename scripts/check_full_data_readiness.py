@@ -197,7 +197,7 @@ def write_report(result: dict, output_dir: Path = DEFAULT_OUTPUT_DIR) -> None:
         lines += ["## Missing inputs", ""]
         lines += [f"- {item}" for item in result["missing_input_requirements"]] + [""]
     lines += ["## Commands", "", "```bash", *result["commands"], "```", ""]
-    (output_dir / "full_data_readiness.md").write_text("\n".join(lines))
+    (output_dir / "full_data_readiness.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 def main() -> None:
