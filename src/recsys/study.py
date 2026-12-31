@@ -183,6 +183,7 @@ def _test_row(name: str, result: dict, es, cfg: dict, fit_seconds: float) -> dic
 def _paired_rows(results: dict, strongest: str, cfg: dict) -> list[dict]:
     """Paired user-level differences: each model against the strongest baseline, plus blends."""
     pairs = [(name, strongest) for name in results if name != strongest] + FIXED_PAIRS
+    pairs = list(dict.fromkeys(pairs))  # item_knn as the strongest baseline repeats a fixed pair
     return [{"model": model, "reference": ref, "metric": metric,
              **M.paired_bootstrap(results[model]["per_user"][metric],
                                   results[ref]["per_user"][metric],

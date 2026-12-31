@@ -149,12 +149,16 @@ def load(report_dir: Path = REPORT_DIR) -> dict:
     return out
 
 
+PRIMARY_METRICS = ["ndcg@10", "ndcg@5", "ndcg@20", "recall@20", "hit@10", "mrr", "precision@10"]
+
+
 def comparison_frame(table: pd.DataFrame, metric: str = "ndcg@10") -> pd.DataFrame:
     """Model comparison with 95% user-bootstrap intervals, best first."""
     cols = ["model", metric, f"{metric}_ci_low", f"{metric}_ci_high", "recall@20", "hit@10",
             "mrr", "coverage@20", "avg_pop_percentile@20", "intra_list_diversity@20",
             "fit_seconds", "inference_ms_per_user"]
-    df = table[[c for c in cols if c in table.columns]].copy()
+    # The chosen metric can also be one of the standing columns, so keep each column once.
+    df = table[[c for c in dict.fromkeys(cols) if c in table.columns]].copy()
     df["model"] = df["model"].map(MODEL_LABELS).fillna(df["model"])
     return df.sort_values(metric, ascending=False).reset_index(drop=True)
 
@@ -188,8 +192,7 @@ def render_original_benchmark(st, a: dict) -> None:
     )
 
     st.subheader("Model comparison · Benchmark result")
-    metric = st.selectbox("Primary metric", ["ndcg@10", "ndcg@5", "ndcg@20", "recall@20",
-                                             "hit@10", "mrr", "precision@10"], key="rec_metric")
+    metric = st.selectbox("Primary metric", PRIMARY_METRICS, key="rec_metric")
     comp = comparison_frame(table, metric)
     st.dataframe(comp, width="stretch")
     st.caption(f"Intervals: 95% percentile bootstrap over users. Strongest baseline "
